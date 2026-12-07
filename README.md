@@ -157,7 +157,11 @@ The installer will:
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The original MIT notice is included in full.
+MIT, in two layers:
+
+- **Engine:** MIT License © 2025 opencode — see [LICENSE](LICENSE), included in full.
+- **TaskVeda AI** (launcher, installers, configuration templates and documentation):
+  MIT License © 2026 TaskVeda — see [LICENSE-TASKVEDA.md](LICENSE-TASKVEDA.md).
 
 ---
 Built by [TaskVeda](https://www.taskveda.in) · Your Career. Our Mission.
