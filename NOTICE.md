@@ -12,6 +12,9 @@ contributions are the launcher scripts, configuration templates, branding
 (provider display name "TaskVeda AI"), installation scripts and documentation
 in this repository, all released under the MIT License.
 
+TaskVeda AI launcher, configuration templates and documentation
+Copyright (c) 2026 TaskVeda — released under the MIT License (see LICENSE).
+
 No TaskVeda software modifies or replaces a user's existing OpenCode
 installation; TaskVeda AI runs with its own config, data and cache folders
 (`~/taskveda-ai/`) and a private server instance (`--standalone`).
