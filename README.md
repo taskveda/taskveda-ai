@@ -25,6 +25,11 @@ cd taskveda-ai
 Or download the ZIP from [Releases](https://github.com/taskveda/taskveda-ai/releases),
 unzip it, then run `./install.sh` inside the folder.
 
+**Prebuilt TaskVeda binary (macOS Apple Silicon):** download the `taskveda-ai` asset from the
+[latest release](https://github.com/taskveda/taskveda-ai/releases/latest), place it at `~/bin/taskveda-ai`
+and `chmod +x ~/bin/taskveda-ai`. The launcher prefers this rebranded binary (TaskVeda home-screen
+logo and UI) whenever it is present, and otherwise falls back to the stock OpenCode engine.
+
 `install.sh` will:
 1. Install the OpenCode engine if it is missing (official installer)
 2. Copy the TaskVeda AI config to `~/taskveda-ai/config-home/opencode/`

@@ -7,7 +7,9 @@ export XDG_CACHE_HOME="$HOME/taskveda-ai/cache-home"
 # Clean env: ignore stray provider keys exported in the default shell (they can break the free model).
 unset OPENAI_API_KEY ANTHROPIC_API_KEY
 
-if [ -x "$HOME/.opencode/bin/opencode" ]; then
+if [ -x "$HOME/bin/taskveda-ai" ]; then
+  OPENCODE_BIN="$HOME/bin/taskveda-ai"
+elif [ -x "$HOME/.opencode/bin/opencode" ]; then
   OPENCODE_BIN="$HOME/.opencode/bin/opencode"
 else
   OPENCODE_BIN="$(command -v opencode)"
