@@ -18,6 +18,7 @@ and ready for your 45-day AI accelerator, at **zero cost** with free models.
 ```bash
 git clone https://github.com/taskveda/taskveda-ai.git
 cd taskveda-ai
+chmod +x install.sh launcher/taskveda
 ./install.sh
 ```
 
@@ -63,6 +64,31 @@ unzip it, open PowerShell in the folder, and run the install command above.
 - **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below).
   Your default engine setup is **never touched**, and stray API keys exported in your default
   shell are ignored — so the free model just works.
+
+## Try a sample right now — Study Notes App (works offline)
+
+This sample app was built by TaskVeda AI with one line:
+`taskveda run "Build me a study notes app"` — and verified end-to-end
+(JS syntax check + headless-browser render) before being added to this repo.
+
+**Option A — instant (no install, no network):** open
+[`examples/study-notes-app/index.html`](examples/study-notes-app/index.html)
+in any browser (Windows: double-click the file). Add a note, search it,
+open Study Mode for flashcards, toggle dark mode. Your notes live in your
+browser's `localStorage` — private, nothing leaves your laptop.
+
+**Option B — serve it like a real app:**
+
+```bash
+cd examples/study-notes-app
+python3 -m http.server 8000    # Windows: py -m http.server 8000
+# open http://localhost:8000
+```
+
+**Then build your own:** go back to the repo root and try
+`taskveda run "Build me a ...(your idea)"` — a resume analyser, a portfolio
+site, a quiz app. That is exactly how students use TaskVeda AI in the
+45-day accelerator: one prompt, a working app, then mentors review it live.
 
 ## Troubleshooting
 

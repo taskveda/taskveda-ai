@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Study Notes — Tinsel</title>
+<meta name="description" content="A simple, private study notes app. Create notes, organise by subject, search, and revise with flashcards. Everything is stored in your browser." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">📚</span>
+    <div>
+      <h1>Study Notes</h1>
+      <p>Your private revision notebook</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <div class="search-box">
+      <span aria-hidden="true">🔍</span>
+      <input id="searchInput" type="search" placeholder="Search notes, tags, subjects…" aria-label="Search notes" />
+      <kbd>/</kbd>
+    </div>
+    <button id="studyBtn" class="btn btn-secondary" title="Revise with flashcards">🃏 Study mode</button>
+    <button id="newNoteBtn" class="btn btn-primary">＋ New note</button>
+    <button id="themeBtn" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <section class="stats" aria-label="Statistics">
+      <div class="stat"><strong id="statNotes">0</strong><span>notes</span></div>
+      <div class="stat"><strong id="statWords">0</strong><span>words</span></div>
+      <div class="stat"><strong id="statSubjects">0</strong><span>subjects</span></div>
+      <div class="stat"><strong id="statKnown">0</strong><span>cards known</span></div>
+    </section>
+
+    <nav aria-label="Subjects">
+      <h2>Subjects</h2>
+      <ul id="subjectList" class="subject-list"></ul>
+    </nav>
+
+    <section class="sidebar-tools">
+      <h2>Tools</h2>
+      <label class="field-label" for="sortSelect">Sort notes</label>
+      <select id="sortSelect">
+        <option value="updated">Recently updated</option>
+        <option value="created">Recently created</option>
+        <option value="title">Title A–Z</option>
+        <option value="pinned">Pinned first</option>
+      </select>
+
+      <label class="field-label" for="viewSelect">View</label>
+      <select id="viewSelect">
+        <option value="grid">Grid</option>
+        <option value="list">List</option>
+      </select>
+
+      <div class="tool-buttons">
+        <button id="exportJsonBtn" class="btn btn-ghost">⬇ Export JSON</button>
+        <button id="exportMdBtn" class="btn btn-ghost">⬇ Export Markdown</button>
+        <label class="btn btn-ghost file-btn">
+          ⬆ Import JSON
+          <input id="importInput" type="file" accept="application/json,.json" hidden />
+        </label>
+        <button id="seedBtn" class="btn btn-ghost">↺ Restore sample notes</button>
+      </div>
+
+      <p class="hint">Notes are saved only in this browser (localStorage). Press <kbd>N</kbd> for a new note, <kbd>/</kbd> to search.</p>
+    </section>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <div>
+        <h2 id="activeFilterLabel">All notes</h2>
+        <p id="resultCount" class="muted">0 notes</p>
+      </div>
+      <div id="activeTagChip" class="tag-chip-row"></div>
+    </div>
+
+    <div id="notesGrid" class="notes-grid"></div>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <div class="empty-icon">📭</div>
+      <h3>No notes found</h3>
+      <p id="emptyText">Create your first note to get started.</p>
+      <button class="btn btn-primary" onclick="document.getElementById('newNoteBtn').click()">＋ Create a note</button>
+    </div>
+  </main>
+</div>
+
+<!-- Editor modal -->
+<div id="editorModal" class="modal-overlay" hidden>
+  <div class="modal modal-editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-head">
+      <h2 id="editorTitle">New note</h2>
+      <button class="icon-btn" data-close-editor aria-label="Close editor">✕</button>
+    </div>
+
+    <form id="noteForm">
+      <input type="hidden" id="noteId" />
+      <label class="field-label" for="noteTitle">Title *</label>
+      <input id="noteTitle" type="text" placeholder="e.g. Photosynthesis — key points" required maxlength="120" />
+
+      <div class="form-row">
+        <div>
+          <label class="field-label" for="noteSubject">Subject</label>
+          <input id="noteSubject" type="text" list="subjectSuggestions" placeholder="Biology, History, Maths…" />
+          <datalist id="subjectSuggestions"></datalist>
+        </div>
+        <div>
+          <label class="field-label" for="noteColor">Colour</label>
+          <select id="noteColor">
+            <option value="#2f7d4f">Green</option>
+            <option value="#b5452f">Terracotta</option>
+            <option value="#2f5d8a">Blue</option>
+            <option value="#8a6d1b">Gold</option>
+            <option value="#6d3b8a">Plum</option>
+            <option value="#444444">Charcoal</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label" for="noteTags">Tags <span class="muted">(comma separated)</span></label>
+      <input id="noteTags" type="text" placeholder="exam, chapter-3, formulas" />
+
+      <div class="editor-tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="write">✏️ Write</button>
+        <button type="button" class="tab" data-tab="preview">👁 Preview</button>
+        <span class="spacer"></span>
+        <span id="wordCount" class="muted small">0 words · 0 min read</span>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <button type="button" data-format="bold" title="Bold"><strong>B</strong></button>
+        <button type="button" data-format="italic" title="Italic"><em>I</em></button>
+        <button type="button" data-format="heading" title="Heading">H2</button>
+        <button type="button" data-format="list" title="Bullet list">• List</button>
+        <button type="button" data-format="numbered" title="Numbered list">1. List</button>
+        <button type="button" data-format="code" title="Inline code">&lt;/&gt;</button>
+        <button type="button" data-format="highlight" title="Highlight">Highlight</button>
+        <button type="button" data-format="qa" title="Insert a Q/A flashcard pair">Q/A card</button>
+      </div>
+
+      <textarea id="noteContent" rows="12" placeholder="Write your notes here…
+
+You can use Markdown:
+# Heading
+**bold**, *italic*, `code`
+- bullet points
+
+Tip for flashcards — write a pair like this:
+Q: What is photosynthesis?
+A: The process plants use to make food from light, water and CO₂."></textarea>
+
+      <div id="previewPane" class="preview-pane markdown" hidden></div>
+
+      <label class="check-row">
+        <input id="notePinned" type="checkbox" /> 📌 Pin this note
+      </label>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-editor>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Study / flashcard modal -->
+<div id="studyModal" class="modal-overlay" hidden>
+  <div class="modal modal-study" role="dialog" aria-modal="true" aria-labelledby="studyTitle">
+    <div class="modal-head">
+      <h2 id="studyTitle">🃏 Study mode</h2>
+      <button class="icon-btn" data-close-study aria-label="Close study mode">✕</button>
+    </div>
+    <p class="muted" id="studySource"></p>
+
+    <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flashcard. Press to flip.">
+      <div class="flashcard-inner" id="flashcardInner">
+        <div class="card-face card-front">
+          <span class="card-label" id="cardLabel">Question</span>
+          <p id="cardQuestion"></p>
+          <span class="card-hint">Click to reveal answer</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-label" id="cardAnswerLabel">Answer</span>
+          <div id="cardAnswer" class="markdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-track"><div id="progressBar"></div></div>
+    <p id="cardCounter" class="muted centre">Card 0 of 0</p>
+
+    <div class="study-actions">
+      <button id="prevCardBtn" class="btn btn-secondary">← Previous</button>
+      <button id="shuffleBtn" class="btn btn-ghost">🔀 Shuffle</button>
+      <button id="knownBtn" class="btn btn-secondary">✓ I know this</button>
+      <button id="nextCardBtn" class="btn btn-primary">Next →</button>
+    </div>
+    <p class="hint centre">Tip: write <code>Q: …</code> / <code>A: …</code> pairs in a note to turn them into cards. Otherwise each note becomes one card (title = question, body = answer).</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
