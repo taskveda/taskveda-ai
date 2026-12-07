@@ -23,4 +23,26 @@ if [ -z "$OPENCODE_BIN" ]; then
   exit 1
 fi
 
+# Manual update: taskveda update  (refreshes the engine; new free models then appear in /models)
+if [ "${1:-}" = "update" ]; then
+  shift
+  exec "$OPENCODE_BIN" upgrade "$@"
+fi
+
+# Daily silent auto-refresh: new free models/APIs arrive via engine updates + the live
+# model catalog. Checks at most once a day, in the background — never blocks or breaks a launch.
+# Opt out anytime: TASKVEDA_NO_AUTOUPDATE=1 taskveda
+if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
+  STAMP="$TASKVEDA_HOME/.last-auto-update"
+  mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
+  NOW=$(date +%s 2>/dev/null || echo 0)
+  LAST=0
+  if [ -f "$STAMP" ]; then LAST=$(cat "$STAMP" 2>/dev/null || echo 0); fi
+  case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
+  if [ "$NOW" -gt 0 ] && [ $((NOW - LAST)) -gt 86400 ]; then
+    printf '%s' "$NOW" > "$STAMP" 2>/dev/null || true
+    nohup "$OPENCODE_BIN" upgrade >/dev/null 2>&1 &
+  fi
+fi
+
 exec "$OPENCODE_BIN" --standalone "$@"

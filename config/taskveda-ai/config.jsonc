@@ -1,6 +1,5 @@
 {
   "model": "opencode/tinsel-alpha-free",
-  "update": "disable",
   "providers": {
     "opencode": {
       "name": "TaskVeda AI"

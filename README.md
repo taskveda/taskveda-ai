@@ -65,6 +65,20 @@ unzip it, open PowerShell in the folder, and run the install command above.
   Your default engine setup is **never touched**, and stray API keys exported in your default
   shell are ignored — so the free model just works.
 
+## Auto-updates & new free models
+
+New free LLMs show up automatically — no reinstall, no manual config editing:
+
+- **Live model catalog:** the engine fetches the current model list, so typing `/models`
+  inside TaskVeda AI always shows the newest free models. Switch in seconds.
+- **Daily silent engine refresh (macOS/Linux):** the launcher checks for an engine update
+  at most once a day in the background. It never blocks or breaks a launch.
+  Opt out anytime: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
+- **Update on demand (everywhere):** run `taskveda update` to refresh the engine right now.
+  Afterwards, reopen TaskVeda AI and check `/models` for the latest free lineup.
+- The default free model is pinned in the config (`tinsel-alpha-free`). If a free model
+  ever retires, `taskveda update` + `/models` gets you onto a current free model in under a minute.
+
 ## Try a sample right now — Study Notes App (works offline)
 
 This sample app was built by TaskVeda AI with one line:

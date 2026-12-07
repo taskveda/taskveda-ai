@@ -9,6 +9,7 @@ set "XDG_CACHE_HOME=%TASKVEDA_AI_HOME%\cache-home"
 set OPENAI_API_KEY=
 set ANTHROPIC_API_KEY=
 
+if "%~1"=="update" goto :update
 if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :run_exe
 where opencode >nul 2>&1 && goto :run_path
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
@@ -21,4 +22,19 @@ exit /b %ERRORLEVEL%
 
 :run_path
 opencode --standalone %*
+exit /b %ERRORLEVEL%
+
+:update
+shift
+if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :update_exe
+where opencode >nul 2>&1 && goto :update_path
+echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
+exit /b 1
+
+:update_exe
+"%USERPROFILE%\.opencode\bin\opencode.exe" upgrade %*
+exit /b %ERRORLEVEL%
+
+:update_path
+opencode upgrade %*
 exit /b %ERRORLEVEL%
