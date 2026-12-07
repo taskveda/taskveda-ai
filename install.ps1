@@ -26,8 +26,8 @@ New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "data-home") 
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "cache-home") | Out-Null
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 
-Copy-Item (Join-Path $ScriptDir "config\opencode\opencode.jsonc") (Join-Path $TaskVedaHome "config-home\opencode\opencode.jsonc") -Force
-Copy-Item (Join-Path $ScriptDir "config\opencode\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force
+Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\config.jsonc") (Join-Path $TaskVedaHome "config-home\opencode\opencode.jsonc") -Force
+Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force
 
 # 3) Install launcher
 Copy-Item (Join-Path $ScriptDir "launcher\taskveda.cmd") (Join-Path $BinDir "taskveda.cmd") -Force

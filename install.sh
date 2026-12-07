@@ -5,7 +5,7 @@
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-CONFIG_SRC="$SCRIPT_DIR/config/opencode"
+CONFIG_SRC="$SCRIPT_DIR/config/taskveda-ai"
 LAUNCHER_SRC="$SCRIPT_DIR/launcher/taskveda"
 TASKVEDA_HOME="$HOME/taskveda-ai"
 BIN_DIR="$HOME/bin"
@@ -32,7 +32,7 @@ fi
 
 # 2) Create isolated TaskVeda AI folders and copy config
 mkdir -p "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home" "$BIN_DIR" "$LOCAL_BIN"
-cp "$CONFIG_SRC/opencode.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc"
+cp "$CONFIG_SRC/config.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc"
 cp "$CONFIG_SRC/cli.json" "$TASKVEDA_HOME/config-home/opencode/cli.json"
 
 # 3) Install launcher (both bin folders, so it is found whichever is on PATH)
