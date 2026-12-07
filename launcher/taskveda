@@ -1,9 +1,11 @@
 #!/bin/sh
 # TaskVeda AI launcher — isolated replica built on the open-source OpenCode engine (MIT).
 # Uses its own config/data/cache folders so the existing OpenCode setup is untouched.
-export XDG_CONFIG_HOME="$HOME/taskveda-ai/config-home"
-export XDG_DATA_HOME="$HOME/taskveda-ai/data-home"
-export XDG_CACHE_HOME="$HOME/taskveda-ai/cache-home"
+# Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
+TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
+export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
+export XDG_DATA_HOME="$TASKVEDA_HOME/data-home"
+export XDG_CACHE_HOME="$TASKVEDA_HOME/cache-home"
 # Clean env: ignore stray provider keys exported in the default shell (they can break the free model).
 unset OPENAI_API_KEY ANTHROPIC_API_KEY
 
@@ -12,11 +14,12 @@ if [ -x "$HOME/bin/taskveda-ai" ]; then
 elif [ -x "$HOME/.opencode/bin/opencode" ]; then
   OPENCODE_BIN="$HOME/.opencode/bin/opencode"
 else
-  OPENCODE_BIN="$(command -v opencode)"
+  OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 fi
 
 if [ -z "$OPENCODE_BIN" ]; then
-  echo "OpenCode engine not found. Install OpenCode first (https://opencode.ai), then run TaskVeda AI again." >&2
+  echo "TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (./install.sh)" >&2
+  echo "or install the OpenCode engine manually from https://opencode.ai, then try again." >&2
   exit 1
 fi
 

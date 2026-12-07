@@ -1,11 +1,15 @@
 #!/bin/sh
 # TaskVeda AI installer (macOS / Linux)
+# Installs the launcher, copies the TaskVeda config into isolated folders,
+# and puts `taskveda` on your PATH so you can just type: taskveda
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_SRC="$SCRIPT_DIR/config/opencode"
 LAUNCHER_SRC="$SCRIPT_DIR/launcher/taskveda"
-TASKVeda_HOME="$HOME/taskveda-ai"
+TASKVEDA_HOME="$HOME/taskveda-ai"
+BIN_DIR="$HOME/bin"
+LOCAL_BIN="$HOME/.local/bin"
 
 echo "Installing TaskVeda AI..."
 
@@ -16,6 +20,10 @@ elif command -v opencode >/dev/null 2>&1; then
   echo "Found OpenCode engine in PATH"
 else
   echo "OpenCode engine not found — running the official installer..."
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "curl is required for auto-install. Install curl (or OpenCode manually from https://opencode.ai) and re-run this script."
+    exit 1
+  fi
   if ! curl -fsSL https://opencode.ai/install | bash; then
     echo "Could not auto-install OpenCode. Please install it manually from https://opencode.ai and re-run this script."
     exit 1
@@ -23,16 +31,44 @@ else
 fi
 
 # 2) Create isolated TaskVeda AI folders and copy config
-mkdir -p "$TASKVeda_HOME/config-home/opencode" "$TASKVeda_HOME/data-home" "$TASKVeda_HOME/cache-home" "$HOME/bin"
-cp "$CONFIG_SRC/opencode.jsonc" "$TASKVeda_HOME/config-home/opencode/opencode.jsonc"
-cp "$CONFIG_SRC/cli.json" "$TASKVeda_HOME/config-home/opencode/cli.json"
+mkdir -p "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home" "$BIN_DIR" "$LOCAL_BIN"
+cp "$CONFIG_SRC/opencode.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc"
+cp "$CONFIG_SRC/cli.json" "$TASKVEDA_HOME/config-home/opencode/cli.json"
 
-# 3) Install launcher
-cp "$LAUNCHER_SRC" "$HOME/bin/taskveda"
-chmod +x "$HOME/bin/taskveda"
+# 3) Install launcher (both bin folders, so it is found whichever is on PATH)
+cp "$LAUNCHER_SRC" "$BIN_DIR/taskveda"
+cp "$LAUNCHER_SRC" "$LOCAL_BIN/taskveda"
+chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
+
+# 4) Make sure the bin folders are on PATH for future terminals (idempotent)
+case "${SHELL:-}" in
+  */zsh) RC_FILE="$HOME/.zshrc" ;;
+  */bash) RC_FILE="$HOME/.bashrc" ;;
+  *) RC_FILE="$HOME/.profile" ;;
+esac
+touch "$RC_FILE"
+PATH_UPDATED=0
+if ! grep -q "TASKVEDA_AI_PATH" "$RC_FILE" 2>/dev/null; then
+  printf '\n# TASKVEDA_AI_PATH\nexport PATH="$HOME/bin:$HOME/.local/bin:$PATH"\n' >> "$RC_FILE"
+  PATH_UPDATED=1
+fi
 
 echo ""
-echo "Done. Run TaskVeda AI with:"
-echo "  ~/bin/taskveda"
+# 5) Verify the launcher actually runs
+if "$BIN_DIR/taskveda" --version >/dev/null 2>&1; then
+  echo "Verified: the taskveda command runs."
+else
+  echo "Installed, but the version check failed. If the terminal app below errors, re-open your terminal and try again."
+fi
+
 echo ""
-echo "Tip: if ~/bin is not in your PATH, run the full path above."
+echo "Done. Open a NEW terminal window, then run:"
+echo "  taskveda                                        # interactive coding agent"
+echo "  taskveda run \"Build me a study notes app\"       # build something in one line"
+echo ""
+if [ "$PATH_UPDATED" = "1" ]; then
+  echo "Note: added ~/bin and ~/.local/bin to your PATH in $RC_FILE."
+  echo "Until you reopen the terminal, use the full path: ~/bin/taskveda"
+else
+  echo "Note: your PATH already includes the TaskVeda folders (see $RC_FILE)."
+fi
