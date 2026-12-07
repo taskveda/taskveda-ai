@@ -8,14 +8,14 @@ $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
 Write-Host "Installing TaskVeda AI..."
 
-# 1) Ensure the OpenCode engine exists
+# 1) Ensure the engine exists
 $opencodeExe = Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"
 if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction SilentlyContinue)) {
-    Write-Host "OpenCode engine not found - running the official installer..."
+    Write-Host "Engine not found - running the official installer..."
     try {
         Invoke-RestMethod -Uri https://opencode.ai/install.ps1 | Invoke-Expression
     } catch {
-        Write-Host "Could not auto-install OpenCode. Please install it manually from https://opencode.ai and re-run this script."
+        Write-Host "Could not auto-install the engine. Please install it manually and re-run this script."
         throw
     }
 }

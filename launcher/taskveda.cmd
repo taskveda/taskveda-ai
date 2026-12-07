@@ -1,5 +1,5 @@
 @echo off
-rem TaskVeda AI launcher (Windows) - isolated replica built on the open-source OpenCode engine (MIT).
+rem TaskVeda AI launcher (Windows) - isolated replica built on a proven MIT-licensed coding engine.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 setlocal
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
@@ -12,7 +12,7 @@ set ANTHROPIC_API_KEY=
 if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :run_exe
 where opencode >nul 2>&1 && goto :run_path
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
-echo or install the OpenCode engine manually from https://opencode.ai, then try again. 1>&2
+echo or install the engine manually, then try again. 1>&2
 exit /b 1
 
 :run_exe

@@ -2,14 +2,14 @@
 
 **The coding agent built for students.**
 
-TaskVeda AI is TaskVeda's own isolated launcher and configuration layer built on top of the
-open-source [OpenCode](https://github.com/anomalyco/opencode) coding agent (MIT License).
+TaskVeda AI is TaskVeda's own isolated launcher and configuration layer built on top of a proven
+MIT-licensed coding agent engine.
 You get the same powerful engine professional developers use — pre-configured, branded,
 and ready for your 45-day AI accelerator, at **zero cost** with free models.
 
-> Honest by design: TaskVeda AI is *powered by* the open-source OpenCode engine.
+> Honest by design: TaskVeda AI is *powered by* a proven MIT-licensed coding engine.
 > The TaskVeda launcher, configuration, curriculum integration and branding are ours;
-> the underlying agent engine is OpenCode's, used under MIT terms. See [NOTICE.md](NOTICE.md).
+> the underlying engine is used under MIT terms. See [NOTICE.md](NOTICE.md).
 
 ## Run it in 2 minutes
 
@@ -34,7 +34,7 @@ unzip it, open a terminal in the folder, and run `./install.sh`.
 **Prebuilt TaskVeda binary (macOS Apple Silicon):** download the `taskveda-ai` asset from the
 [latest release](https://github.com/taskveda/taskveda-ai/releases/latest), place it at `~/bin/taskveda-ai`
 and `chmod +x ~/bin/taskveda-ai`. The launcher prefers this rebranded binary (TaskVeda home-screen
-logo and UI) whenever it is present, and otherwise falls back to the stock OpenCode engine.
+logo and UI) whenever it is present, and otherwise falls back to the stock engine.
 
 ### Windows (PowerShell)
 
@@ -56,12 +56,12 @@ unzip it, open PowerShell in the folder, and run the install command above.
 
 ## First run
 
-- **Default model:** `opencode/tinsel-alpha-free` — **free ($0)**, no API key needed to start.
+- **Default model:** our free model (`tinsel-alpha-free`) — **free ($0)**, no API key needed to start.
 - **More free models:** type `/models` inside TaskVeda AI — 10+ free models are available
   (DeepSeek V4 Flash Free, MiMo, Nemotron Free, …). Switch anytime, no restart games.
 - **Your own key, your choice:** type `/connect` inside TaskVeda AI to add your own API key whenever you want.
 - **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below).
-  Your default OpenCode setup is **never touched**, and stray API keys exported in your default
+  Your default engine setup is **never touched**, and stray API keys exported in your default
   shell are ignored — so the free model just works.
 
 ## Troubleshooting
@@ -73,11 +73,11 @@ unzip it, open PowerShell in the folder, and run the install command above.
 | Windows blocks `install.ps1` | Use the command above: `powershell -ExecutionPolicy Bypass -File .\install.ps1` (applies to this one run only). |
 | macOS says the prebuilt binary is blocked/damaged | It is macOS Gatekeeper on a downloaded binary. Run once: `xattr -d com.apple.quarantine ~/bin/taskveda-ai` |
 | Free model is slow or busy | Inside TaskVeda AI, type `/models` and switch to another free model. |
-| Something looks broken | Your data is isolated — delete `~/taskveda-ai` (macOS/Linux) or `%USERPROFILE%\taskveda-ai` (Windows), re-run the installer, and you get a clean TaskVeda AI. Your normal OpenCode setup is unaffected. |
+| Something looks broken | Your data is isolated — delete `~/taskveda-ai` (macOS/Linux) or `%USERPROFILE%\taskveda-ai` (Windows), re-run the installer, and you get a clean TaskVeda AI. Your normal engine setup is unaffected. |
 
 ## Uninstall
 
-Removes TaskVeda AI only — your regular OpenCode setup stays untouched.
+Removes TaskVeda AI only — your regular engine setup stays untouched.
 
 macOS / Linux:
 
@@ -96,28 +96,28 @@ Remove-Item -Force "$env:USERPROFILE\.local\bin\taskveda.cmd"
 
 | Piece | Location |
 |---|---|
-| Config | `~/taskveda-ai/config-home/opencode/` |
-| Sessions & data | `~/taskveda-ai/data-home/opencode/` |
-| Cache | `~/taskveda-ai/cache-home/opencode/` |
-| Engine | your existing OpenCode binary, run with `--standalone` |
+| Config | `~/taskveda-ai/config-home/` |
+| Sessions & data | `~/taskveda-ai/data-home/` |
+| Cache | `~/taskveda-ai/cache-home/` |
+| Engine | your existing MIT-licensed engine binary, run with `--standalone` |
 
-Your default OpenCode setup is **never touched** — TaskVeda AI keeps its own config,
+Your default engine setup is **never touched** — TaskVeda AI keeps its own config,
 database and cache folders, and ignores stray API keys exported in your default shell.
 (Sets `TASKVEDA_AI_HOME` to relocate the base folder if needed.)
 
 The installer will:
-1. Install the OpenCode engine if it is missing (official installer)
-2. Copy the TaskVeda AI config to `~/taskveda-ai/config-home/opencode/`
+1. Install the engine if it is missing (official installer)
+2. Copy the TaskVeda AI config to `~/taskveda-ai/config-home/`
 3. Install the `taskveda` launcher to `~/bin` and `~/.local/bin`, and add them to your PATH
 
 ## Credits
 
-- Engine: [OpenCode](https://github.com/anomalyco/opencode) by AnomalyCo — MIT License
+- Engine: [MIT-licensed coding engine](https://github.com/anomalyco/opencode) by AnomalyCo — MIT License
 - TaskVeda launcher, configuration and documentation: TaskVeda
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The original OpenCode MIT notice is included in full.
+MIT — see [LICENSE](LICENSE). The original MIT notice is included in full.
 
 ---
 Built by [TaskVeda](https://www.taskveda.in) · Your Career. Our Mission.

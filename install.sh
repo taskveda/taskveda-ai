@@ -13,19 +13,19 @@ LOCAL_BIN="$HOME/.local/bin"
 
 echo "Installing TaskVeda AI..."
 
-# 1) Ensure the OpenCode engine binary exists
+# 1) Ensure the engine binary exists
 if [ -x "$HOME/.opencode/bin/opencode" ]; then
-  echo "Found OpenCode engine at ~/.opencode/bin/opencode"
+  echo "Found the engine already installed"
 elif command -v opencode >/dev/null 2>&1; then
-  echo "Found OpenCode engine in PATH"
+  echo "Found engine in PATH"
 else
-  echo "OpenCode engine not found — running the official installer..."
+  echo "Engine not found — running the official installer..."
   if ! command -v curl >/dev/null 2>&1; then
-    echo "curl is required for auto-install. Install curl (or OpenCode manually from https://opencode.ai) and re-run this script."
+    echo "curl is required for auto-install. Install curl (or the engine manually) and re-run this script."
     exit 1
   fi
   if ! curl -fsSL https://opencode.ai/install | bash; then
-    echo "Could not auto-install OpenCode. Please install it manually from https://opencode.ai and re-run this script."
+    echo "Could not auto-install the engine. Please install it manually and re-run this script."
     exit 1
   fi
 fi
