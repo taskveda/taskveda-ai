@@ -45,4 +45,8 @@ if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
   fi
 fi
 
+if [ "${1:-}" = "mcp" ]; then
+  exec "$OPENCODE_BIN" "$@"
+fi
+
 exec "$OPENCODE_BIN" --standalone "$@"
