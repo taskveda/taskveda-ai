@@ -8,14 +8,14 @@ $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
 Write-Host "Installing TaskVeda AI..."
 
-# 1) Ensure the engine exists
+# 1) Ensure the TaskVeda AI runtime exists
 $opencodeExe = Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"
 if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction SilentlyContinue)) {
-    Write-Host "Engine not found - running the official installer..."
+    Write-Host "Downloading required TaskVeda AI runtime..."
     try {
         Invoke-RestMethod -Uri https://opencode.ai/install.ps1 | Invoke-Expression
     } catch {
-        Write-Host "Could not auto-install the engine. Please install it manually and re-run this script."
+        Write-Host "Could not install the required runtime automatically. Please install it manually and re-run this script."
         throw
     }
 }
@@ -25,6 +25,13 @@ New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "config-home\
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "data-home") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "cache-home") | Out-Null
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
+
+# Back up an existing config before refreshing (preserves any local customizations)
+$existingConfig = Join-Path $TaskVedaHome "config-home\opencode\opencode.jsonc"
+if (Test-Path $existingConfig) {
+    Copy-Item $existingConfig ($existingConfig + ".bak") -Force
+    Write-Host "Backed up existing config to $existingConfig.bak"
+}
 
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\config.jsonc") (Join-Path $TaskVedaHome "config-home\opencode\opencode.jsonc") -Force
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force

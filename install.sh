@@ -1,7 +1,7 @@
 #!/bin/sh
 # TaskVeda AI installer (macOS / Linux)
-# Installs the launcher, copies the TaskVeda config into isolated folders,
-# and puts `taskveda` on your PATH so you can just type: taskveda
+# Installs TaskVeda AI (launcher + config + TaskVeda-branded binary when available)
+# so you can just type: taskveda
 set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -10,28 +10,73 @@ LAUNCHER_SRC="$SCRIPT_DIR/launcher/taskveda"
 TASKVEDA_HOME="$HOME/taskveda-ai"
 BIN_DIR="$HOME/bin"
 LOCAL_BIN="$HOME/.local/bin"
+TASKVEDA_BIN="$BIN_DIR/taskveda-ai"
+TASKVEDA_RELEASE_URL="https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai"
 
 echo "Installing TaskVeda AI..."
 
-# 1) Ensure the engine binary exists
-if [ -x "$HOME/.opencode/bin/opencode" ]; then
-  echo "Found the engine already installed"
-elif command -v opencode >/dev/null 2>&1; then
-  echo "Found engine in PATH"
-else
-  echo "Engine not found — running the official installer..."
+# 1) Install TaskVeda AI runtime
+OS="$(uname -s 2>/dev/null || echo unknown)"
+ARCH="$(uname -m 2>/dev/null || echo unknown)"
+
+install_taskveda_binary() {
   if ! command -v curl >/dev/null 2>&1; then
-    echo "curl is required for auto-install. Install curl (or the engine manually) and re-run this script."
+    return 1
+  fi
+  echo "Downloading TaskVeda AI for $OS/$ARCH..."
+  TMP_BIN="$TASKVEDA_BIN.tmp"
+  if curl -fL --progress-bar "$TASKVEDA_RELEASE_URL" -o "$TMP_BIN"; then
+    chmod +x "$TMP_BIN"
+    mv "$TMP_BIN" "$TASKVEDA_BIN"
+    # macOS Gatekeeper can quarantine downloaded binaries
+    if [ "$OS" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then
+      xattr -d com.apple.quarantine "$TASKVEDA_BIN" >/dev/null 2>&1 || true
+    fi
+    echo "Installed TaskVeda AI binary to $TASKVEDA_BIN"
+    return 0
+  fi
+  rm -f "$TMP_BIN" 2>/dev/null || true
+  return 1
+}
+
+if [ -x "$TASKVEDA_BIN" ]; then
+  echo "Found TaskVeda AI already installed at $TASKVEDA_BIN"
+elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
+  if ! install_taskveda_binary; then
+    echo "Could not download the TaskVeda AI binary automatically."
+    echo "Falling back to the compatible engine installer..."
+    if ! command -v curl >/dev/null 2>&1; then
+      echo "curl is required. Install curl and re-run this script."
+      exit 1
+    fi
+    if ! curl -fsSL https://opencode.ai/install | bash; then
+      echo "Could not install the required runtime. Please install it manually and re-run this script."
+      exit 1
+    fi
+  fi
+elif [ -x "$HOME/.opencode/bin/opencode" ]; then
+  echo "Found compatible runtime already installed"
+elif command -v opencode >/dev/null 2>&1; then
+  echo "Found compatible runtime in PATH"
+else
+  echo "Downloading required TaskVeda AI runtime..."
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "curl is required. Install curl and re-run this script."
     exit 1
   fi
   if ! curl -fsSL https://opencode.ai/install | bash; then
-    echo "Could not auto-install the engine. Please install it manually and re-run this script."
+    echo "Could not install the required runtime. Please install it manually and re-run this script."
     exit 1
   fi
 fi
 
 # 2) Create isolated TaskVeda AI folders and copy config
 mkdir -p "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home" "$BIN_DIR" "$LOCAL_BIN"
+# Back up an existing config before refreshing (preserves any local customizations)
+if [ -f "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc" ]; then
+  cp "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc.bak"
+  echo "Backed up existing config to $TASKVEDA_HOME/config-home/opencode/opencode.jsonc.bak"
+fi
 cp "$CONFIG_SRC/config.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc"
 cp "$CONFIG_SRC/cli.json" "$TASKVEDA_HOME/config-home/opencode/cli.json"
 

@@ -2,6 +2,7 @@
 # TaskVeda AI launcher — isolated replica built on a proven MIT-licensed coding engine.
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
+TASKVEDA_AI_VERSION="0.1.1"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
 export XDG_DATA_HOME="$TASKVEDA_HOME/data-home"
@@ -21,6 +22,15 @@ if [ -z "$OPENCODE_BIN" ]; then
   echo "TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (./install.sh)" >&2
   echo "or install the engine manually, then try again." >&2
   exit 1
+fi
+
+# Branded version
+if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]; then
+  ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
+  echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
+  echo "Engine: $ENGINE_VERSION"
+  echo "Powered by OpenCode (MIT) · https://www.taskveda.in"
+  exit 0
 fi
 
 # Manual update: taskveda update  (refreshes the engine; new free models then appear in /models)
