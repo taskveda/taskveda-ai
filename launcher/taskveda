@@ -43,7 +43,23 @@ if [ "$LICENSE_REQUIRED" = "1" ]; then
   fi
   ACTIVATED=0
   if [ -f "$LICENSE_FILE" ]; then
-    ACTIVATED=$(python3 -c "import json; d=json.load(open('$LICENSE_FILE')); print('1' if d.get('status')=='active' and d.get('device_id') else '0')" 2>/dev/null || echo 0)
+    ACTIVATED=$(DEVICE_ID="$DEVICE_ID" LICENSE_FILE="$LICENSE_FILE" python3 -c "
+import json,os,hashlib,base64
+p=os.environ['LICENSE_FILE']
+did=os.environ.get('DEVICE_ID','')
+raw=open(p,'rb').read()
+try:
+    d=json.loads(raw.decode())
+except Exception:
+    try:
+        data=base64.b64decode(raw)
+        key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
+        out=bytes(b ^ key[i % len(key)] for i,b in enumerate(data))
+        d=json.loads(out.decode())
+    except Exception:
+        d={}
+print('1' if d.get('status')=='active' and d.get('device_id') else '0')
+" 2>/dev/null || echo 0)
   fi
   if [ "$ACTIVATED" != "1" ]; then
     LICENSE_KEY="${TASKVEDA_LICENSE_KEY:-}"
@@ -71,14 +87,20 @@ try:
 except Exception:
  print('0')" 2>/dev/null || echo 0)
     if [ "$OK" = "1" ]; then
-      printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "import sys,json,os,time,hashlib
+      printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "
+import sys,json,os,time,hashlib,base64
 d=json.load(sys.stdin)
 k=os.environ.get('LICENSE_KEY','')
-d['device_id']=os.environ.get('DEVICE_ID','')
+did=os.environ.get('DEVICE_ID','')
+d['device_id']=did
 d['key_hash']=hashlib.sha256(k.encode()).hexdigest()
 d['activated_at']=int(time.time())
 d.pop('key',None)
-open(os.environ['LICENSE_FILE'],'w').write(json.dumps(d))" 2>/dev/null || true
+raw=json.dumps(d).encode()
+key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
+enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
+open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
+" 2>/dev/null || true
       echo "TaskVeda AI activated on this device."
     else
       ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
@@ -98,7 +120,28 @@ if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]
   ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
   echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
   echo "Engine: $ENGINE_VERSION"
-  echo "Powered by OpenCode (MIT) · https://www.taskveda.in"
+  echo "Built by TaskVeda · Your Career. Our Mission."
+  exit 0
+fi
+
+# Branded help
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
+  echo "TaskVeda AI v$TASKVEDA_AI_VERSION — the coding agent built for students"
+  echo "Built by TaskVeda · https://www.taskveda.in"
+  echo ""
+  echo "Common commands:"
+  echo "  taskveda                                   Start TaskVeda AI (interactive)"
+  echo "  taskveda run \"Build me a study notes app\"  Build something in one line"
+  echo "  taskveda update                            Update TaskVeda AI engine/models"
+  echo "  taskveda mcp list                          List MCP servers"
+  echo "  taskveda --version                         Show version"
+  echo ""
+  echo "Inside TaskVeda AI:"
+  echo "  /models   Switch free AI models"
+  echo "  /connect  Add your own API key"
+  echo ""
+  echo "Advanced engine options:"
+  "$OPENCODE_BIN" --help 2>/dev/null || true
   exit 0
 fi
 
