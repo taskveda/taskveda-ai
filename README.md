@@ -173,6 +173,48 @@ Remove-Item -Recurse -Force "$env:USERPROFILE\taskveda-ai" -ErrorAction Silently
 Remove-Item -Force "$env:USERPROFILE\.local\bin\taskveda.cmd" -ErrorAction SilentlyContinue
 ```
 
+## Paid batch license (how it works)
+
+For TaskVeda’s paid 50-student batch, access can be controlled with a per-student license key.
+
+```text
+Student runs taskveda
+      |
+      v
+Already activated on this device?
+      |
+  YES +--> Open TaskVeda AI
+      |
+      NO
+      v
+Enter license key
+      |
+      v
+Launcher sends key + device ID to TaskVeda license server
+      |
+      v
+Server validates key
+      |
+  +---+---+
+  |       |
+ OK     NOT OK
+  |       |
+  v       v
+Save     Block with clear error
+activation  (invalid / revoked / device limit)
+  |
+  v
+Open TaskVeda AI
+```
+
+**What this means**
+- 1 license key = 1 paid student (default: 1 device).
+- First run: student pastes key once.
+- After activation: TaskVeda opens normally on that device.
+- TaskVeda can revoke misused keys or limit devices.
+
+See `admin/PRIVATE-BATCH-LICENSING.md` and `admin/AUTOMATION-SETUP.md` for the owner-side setup.
+
 ## For mentors / prompt engineering
 
 This repo is the source of truth for the TaskVeda AI student setup. When giving prompts to students (or using this repo as context for AI-assisted prompt engineering), the key facts are:
