@@ -15,6 +15,8 @@ TASKVEDA_RELEASE_URL="https://github.com/taskveda/taskveda-ai/releases/latest/do
 
 echo "Installing TaskVeda AI..."
 
+mkdir -p "$BIN_DIR" "$LOCAL_BIN" "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home"
+
 # 1) Install TaskVeda AI runtime
 OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
@@ -88,7 +90,6 @@ else
 fi
 
 # 2) Create isolated TaskVeda AI folders and copy config
-mkdir -p "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home" "$BIN_DIR" "$LOCAL_BIN"
 # Back up an existing config before refreshing (preserves any local customizations)
 if [ -f "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc" ]; then
   cp "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc.bak"
