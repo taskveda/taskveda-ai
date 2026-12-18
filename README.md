@@ -39,8 +39,8 @@ Built for the TaskVeda 45-day AI accelerator — and useful long after it ends.
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/taskveda/taskveda-ai.git
-cd taskveda-ai
+curl -fsSLO https://www.taskveda.in/downloads/taskveda-ai.zip
+unzip -o taskveda-ai.zip && cd taskveda-ai
 chmod +x install.sh launcher/taskveda
 ./install.sh
 ```
@@ -55,7 +55,8 @@ taskveda run "Build me a study notes app"
 ### Windows
 
 ```powershell
-git clone https://github.com/taskveda/taskveda-ai.git
+Invoke-WebRequest https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile taskveda-ai.zip
+Expand-Archive taskveda-ai.zip -Force
 cd taskveda-ai
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -67,7 +68,7 @@ taskveda
 taskveda run "Build me a study notes app"
 ```
 
-No Git? Download the ZIP from [Releases](https://github.com/taskveda/taskveda-ai/releases/latest), unzip, and run the installer from that folder.
+Download the ZIP directly from [taskveda.in](https://www.taskveda.in/taskveda-ai.html), unzip, and run the installer from that folder.
 
 ---
 
