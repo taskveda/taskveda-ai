@@ -34,8 +34,13 @@ LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-}"
 if [ -z "$LICENSE_ENDPOINT" ] && [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
   LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint")
 fi
-if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ]; then
-  # License required but endpoint not configured yet — don't block users.
+LICENSE_HASHES_FILE="$TASKVEDA_HOME/license-hashes.txt"
+LOCAL_LICENSE_MODE=0
+if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ] && [ -f "$LICENSE_HASHES_FILE" ]; then
+  LOCAL_LICENSE_MODE=1
+fi
+if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ] && [ "$LOCAL_LICENSE_MODE" != "1" ]; then
+  # License required but no server and no local hash list — don't block users.
   LICENSE_REQUIRED=0
 fi
 
@@ -83,7 +88,32 @@ print('1' if d.get('status')=='active' and d.get('device_id') else '0')
       echo "License key is required." >&2
       exit 1
     fi
-    if [ -z "$LICENSE_ENDPOINT" ]; then
+    if [ "$LOCAL_LICENSE_MODE" = "1" ]; then
+      OK=$(LICENSE_KEY="$LICENSE_KEY" LICENSE_HASHES_FILE="$LICENSE_HASHES_FILE" python3 -c "
+import os,hashlib
+k=os.environ.get('LICENSE_KEY','').strip()
+h=hashlib.sha256(k.encode()).hexdigest()
+hashes=set(line.strip() for line in open(os.environ['LICENSE_HASHES_FILE']) if line.strip())
+print('1' if h in hashes else '0')
+" 2>/dev/null || echo 0)
+      if [ "$OK" = "1" ]; then
+        DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "
+import os,time,hashlib,base64,json
+k=os.environ.get('LICENSE_KEY','').strip()
+did=os.environ.get('DEVICE_ID','')
+d={'status':'active','device_id':did,'key_hash':hashlib.sha256(k.encode()).hexdigest(),'activated_at':int(time.time())}
+raw=json.dumps(d).encode()
+key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
+enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
+open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
+" 2>/dev/null || true
+        echo "TaskVeda AI activated on this device."
+      else
+        echo "Activation failed: invalid_key" >&2
+        echo "This license may be invalid. Contact TaskVeda." >&2
+        exit 1
+      fi
+    elif [ -z "$LICENSE_ENDPOINT" ]; then
       echo "TaskVeda AI license server not configured yet. Skipping activation for now." >&2
       LICENSE_KEY=""
       ACTIVATED=1
