@@ -17,7 +17,7 @@ if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction S
         $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
         New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
         $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
-        $url = "https://github.com/anomalyco/opencode/releases/latest/download/opencode-windows-x64.zip"
+        $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
         Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
         Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
         Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
