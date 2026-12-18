@@ -87,8 +87,9 @@ Quick setup (Windows):
 4. Paste your license key when asked (one-time activation)
 
 Important:
-- This key is for 1 student / 1 device (unless support approves another device).
-- Do not share your key or activated folder.
+- This license key is for 1 student and 1 device only.
+- Do not share, forward, screenshot, or resell this key.
+- If this key is copied or misused, your TaskVeda AI license will be suspended/revoked.
 - If you face any issue, reply to this email or contact ${SUPPORT_EMAIL}.
 
 Built by TaskVeda
