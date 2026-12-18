@@ -66,6 +66,7 @@ if [ -z "$LICENSE_ENDPOINT" ] && [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
   LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint")
 fi
 LICENSE_HASHES_FILE="$TASKVEDA_HOME/license-hashes.txt"
+LICENSE_TRIALS_FILE="$TASKVEDA_HOME/license-trials.json"
 LOCAL_LICENSE_MODE=0
 if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ] && [ -f "$LICENSE_HASHES_FILE" ]; then
   LOCAL_LICENSE_MODE=1
@@ -86,9 +87,10 @@ if [ "$LICENSE_REQUIRED" = "1" ]; then
     printf '%s' "$DEVICE_ID" > "$TASKVEDA_HOME/device.id" 2>/dev/null || true
   fi
   ACTIVATED=0
+  EXPIRED=0
   if [ -f "$LICENSE_FILE" ]; then
     ACTIVATED=$(DEVICE_ID="$DEVICE_ID" LICENSE_FILE="$LICENSE_FILE" python3 -c "
-import json,os,hashlib,base64
+import json,os,hashlib,base64,time
 p=os.environ['LICENSE_FILE']
 did=os.environ.get('DEVICE_ID','')
 raw=open(p,'rb').read()
@@ -102,8 +104,29 @@ except Exception:
         d=json.loads(out.decode())
     except Exception:
         d={}
-print('1' if d.get('status')=='active' and d.get('device_id') else '0')
+ok = d.get('status')=='active' and d.get('device_id')
+exp = d.get('expires','')
+if ok and exp:
+    try:
+        import datetime
+        if datetime.date.today() > datetime.date.fromisoformat(exp):
+            print('expired'); raise SystemExit
+    except SystemExit:
+        raise
+    except Exception:
+        pass
+print('1' if ok else '0')
 " 2>/dev/null || echo 0)
+    if [ "$ACTIVATED" = "expired" ]; then
+      EXPIRED=1
+      ACTIVATED=0
+    fi
+  fi
+  if [ "$EXPIRED" = "1" ]; then
+    echo "Your TaskVeda AI trial access has expired." >&2
+    echo "Contact TaskVeda to continue with the 45-day program." >&2
+    # allow re-activation with a new key
+    rm -f "$LICENSE_FILE" 2>/dev/null || true
   fi
   if [ "$ACTIVATED" != "1" ]; then
     LICENSE_KEY="${TASKVEDA_LICENSE_KEY:-}"
@@ -120,19 +143,44 @@ print('1' if d.get('status')=='active' and d.get('device_id') else '0')
       exit 1
     fi
     if [ "$LOCAL_LICENSE_MODE" = "1" ]; then
-      OK=$(LICENSE_KEY="$LICENSE_KEY" LICENSE_HASHES_FILE="$LICENSE_HASHES_FILE" python3 -c "
-import os,hashlib
+      RESULT=$(LICENSE_KEY="$LICENSE_KEY" LICENSE_HASHES_FILE="$LICENSE_HASHES_FILE" LICENSE_TRIALS_FILE="$LICENSE_TRIALS_FILE" python3 -c "
+import os,hashlib,json
 k=os.environ.get('LICENSE_KEY','').strip()
 h=hashlib.sha256(k.encode()).hexdigest()
 hashes=set(line.strip() for line in open(os.environ['LICENSE_HASHES_FILE']) if line.strip())
-print('1' if h in hashes else '0')
-" 2>/dev/null || echo 0)
-      if [ "$OK" = "1" ]; then
-        DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "
+if h in hashes:
+    print('ok')
+    raise SystemExit
+p=os.environ.get('LICENSE_TRIALS_FILE','')
+if p and os.path.exists(p):
+    try:
+        trials=json.load(open(p))
+    except Exception:
+        trials=[]
+    for t in trials:
+        if t.get('hash')==h:
+            print('ok:'+t.get('expires',''))
+            raise SystemExit
+print('no')
+" 2>/dev/null || echo no)
+      OK=$(echo "$RESULT" | cut -d: -f1)
+      EXPIRES=$(echo "$RESULT" | cut -s -d: -f2)
+      if [ "$OK" = "ok" ]; then
+        if [ -n "$EXPIRES" ]; then
+          EXPIRED_NOW=$(EXPIRES="$EXPIRES" python3 -c "import os,datetime; e=os.environ.get('EXPIRES',''); print('1' if e and datetime.date.today()>datetime.date.fromisoformat(e) else '0')" 2>/dev/null || echo 0)
+          if [ "$EXPIRED_NOW" = "1" ]; then
+            echo "Activation failed: trial_expired" >&2
+            echo "This trial key has expired. Contact TaskVeda for the 45-day program." >&2
+            exit 1
+          fi
+        fi
+        DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" EXPIRES="$EXPIRES" python3 -c "
 import os,time,hashlib,base64,json
 k=os.environ.get('LICENSE_KEY','').strip()
 did=os.environ.get('DEVICE_ID','')
+exp=os.environ.get('EXPIRES','')
 d={'status':'active','device_id':did,'key_hash':hashlib.sha256(k.encode()).hexdigest(),'activated_at':int(time.time())}
+if exp: d['expires']=exp
 raw=json.dumps(d).encode()
 key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
@@ -141,7 +189,7 @@ open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
         echo "TaskVeda AI activated on this device."
       else
         echo "Activation failed: invalid_key" >&2
-        echo "This license may be invalid. Contact TaskVeda." >&2
+        echo "This license key is invalid. Contact TaskVeda." >&2
         exit 1
       fi
     elif [ -z "$LICENSE_ENDPOINT" ]; then
