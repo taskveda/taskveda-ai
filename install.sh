@@ -41,6 +41,7 @@ install_taskveda_binary() {
 
 if [ -x "$TASKVEDA_BIN" ]; then
   echo "Found TaskVeda AI already installed at $TASKVEDA_BIN"
+  touch "$HOME/.opencode/bin/.taskveda-runtime" 2>/dev/null || true
 elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
   if ! install_taskveda_binary; then
     echo "Setting up TaskVeda AI..."
@@ -53,9 +54,10 @@ elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
     unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
     chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
     rm -f /tmp/taskveda-ai-runtime.zip
+    touch "$HOME/.opencode/bin/.taskveda-runtime"
     echo "TaskVeda AI runtime ready."
   fi
-elif [ -x "$HOME/.opencode/bin/opencode" ]; then
+elif [ -x "$HOME/.opencode/bin/opencode" ] && [ -f "$HOME/.opencode/bin/.taskveda-runtime" ]; then
   echo "Found TaskVeda AI runtime already installed"
 elif command -v opencode >/dev/null 2>&1; then
   echo "Found TaskVeda AI runtime in PATH"
@@ -77,6 +79,7 @@ else
     unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
     chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
     rm -f /tmp/taskveda-ai-runtime.zip
+    touch "$HOME/.opencode/bin/.taskveda-runtime"
     echo "TaskVeda AI runtime ready."
   else
     echo "Could not detect platform automatically. Please use macOS Apple Silicon, macOS Intel, or Linux x64/arm64."
