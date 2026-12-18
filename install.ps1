@@ -39,6 +39,7 @@ Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\config.jsonc") (Join-Path $T
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\license.required") (Join-Path $TaskVedaHome "license.required") -Force
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\license-hashes.txt") (Join-Path $TaskVedaHome "license-hashes.txt") -Force
+Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\license-trials.json") (Join-Path $TaskVedaHome "license-trials.json") -Force
 
 # 3) Install launcher
 Copy-Item (Join-Path $ScriptDir "launcher\taskveda.cmd") (Join-Path $BinDir "taskveda.cmd") -Force
