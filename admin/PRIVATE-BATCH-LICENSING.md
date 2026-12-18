@@ -5,7 +5,7 @@
 There is **no absolute technical way** to make local software impossible to copy once someone has the files.
 A determined person can copy a ZIP, forward a key, or patch a plain-text launcher. This is especially true because:
 - this repo is a shell/PowerShell launcher layer (editable text),
-- the underlying engine is OpenCode (MIT-licensed), and MIT terms must be preserved.
+- third-party engine components remain under their own licenses and must be preserved.
 
 What we *can* do is make sharing impractical, traceable, and revocable for a paid 50-student batch.
 
@@ -47,7 +47,7 @@ For each student:
 
 - a technical user copying the already-activated folder
 - patching the shell launcher to bypass the check
-- sharing the underlying OpenCode engine (which is MIT and freely available)
+- sharing the underlying engine runtime (which is separately available under its own license)
 
 ## Stronger options (if needed)
 
