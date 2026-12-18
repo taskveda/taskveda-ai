@@ -103,7 +103,7 @@ echo ""
 if "$BIN_DIR/taskveda" --version >/dev/null 2>&1; then
   echo "Verified: the taskveda command runs."
 else
-  echo "Installed, but the version check failed. If the terminal app below errors, re-open your terminal and try again."
+  echo "Installed, but the version check failed. Open a NEW terminal and try: taskveda --version"
 fi
 
 echo ""
@@ -115,5 +115,5 @@ if [ "$PATH_UPDATED" = "1" ]; then
   echo "Note: added ~/bin and ~/.local/bin to your PATH in $RC_FILE."
   echo "Until you reopen the terminal, use the full path: ~/bin/taskveda"
 else
-  echo "Note: your PATH already includes the TaskVeda folders (see $RC_FILE)."
+  echo "Note: your PATH already includes the TaskVeda folders."
 fi
