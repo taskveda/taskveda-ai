@@ -73,8 +73,9 @@ New free models show up automatically — no reinstall, no manual config editing
 
 - **Live model catalog:** the engine fetches the current model list, so `/models` inside TaskVeda AI shows the latest available free models.
 - **Daily silent engine refresh (macOS/Linux):** the launcher checks for an engine update at most once a day in the background. It never blocks or breaks a launch. Opt out: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
+- **Auto-heal for retired default model (macOS/Linux):** during the daily refresh, if your configured default model is no longer in the catalog, TaskVeda AI automatically switches the default to a currently available free model.
 - **Update on demand:** run `taskveda update` to refresh the engine now. Then reopen TaskVeda AI and check `/models` for the latest free lineup.
-- **If a default model retires:** run `taskveda update`, open `taskveda`, and pick a current free model from `/models`.
+- **Manual fallback (anytime):** run `taskveda update`, open `taskveda`, then type `/models` and pick a current free model.
 
 ## Try a sample right now — Study Notes App (works offline)
 
