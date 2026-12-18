@@ -35,6 +35,7 @@ if (Test-Path $existingConfig) {
 
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\config.jsonc") (Join-Path $TaskVedaHome "config-home\opencode\opencode.jsonc") -Force
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force
+Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\license.required") (Join-Path $TaskVedaHome "license.required") -Force
 
 # 3) Install launcher
 Copy-Item (Join-Path $ScriptDir "launcher\taskveda.cmd") (Join-Path $BinDir "taskveda.cmd") -Force

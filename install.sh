@@ -79,6 +79,7 @@ if [ -f "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc" ]; then
 fi
 cp "$CONFIG_SRC/config.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.jsonc"
 cp "$CONFIG_SRC/cli.json" "$TASKVEDA_HOME/config-home/opencode/cli.json"
+cp "$CONFIG_SRC/license.required" "$TASKVEDA_HOME/license.required"
 
 # 3) Install launcher (both bin folders, so it is found whichever is on PATH)
 cp "$LAUNCHER_SRC" "$BIN_DIR/taskveda"
