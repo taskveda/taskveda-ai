@@ -71,12 +71,14 @@ try:
 except Exception:
  print('0')" 2>/dev/null || echo 0)
     if [ "$OK" = "1" ]; then
-      printf '%s' "$RESP" | python3 -c "import sys,json,os,time
+      printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "import sys,json,os,time,hashlib
 d=json.load(sys.stdin)
+k=os.environ.get('LICENSE_KEY','')
 d['device_id']=os.environ.get('DEVICE_ID','')
-d['key']=os.environ.get('LICENSE_KEY','')
+d['key_hash']=hashlib.sha256(k.encode()).hexdigest()
 d['activated_at']=int(time.time())
-open(os.environ['LICENSE_FILE'],'w').write(json.dumps(d))" DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" 2>/dev/null || true
+d.pop('key',None)
+open(os.environ['LICENSE_FILE'],'w').write(json.dumps(d))" 2>/dev/null || true
       echo "TaskVeda AI activated on this device."
     else
       ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
