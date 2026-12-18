@@ -10,7 +10,8 @@ Write-Host "Installing TaskVeda AI..."
 
 # 1) Ensure the TaskVeda AI runtime exists
 $opencodeExe = Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"
-if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction SilentlyContinue)) {
+$taskvedaMarker = Join-Path $env:USERPROFILE ".opencode\bin\.taskveda-runtime"
+if (-not (Test-Path $opencodeExe) -or -not (Test-Path $taskvedaMarker)) {
     Write-Host "Downloading TaskVeda AI..."
     try {
         $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
@@ -21,6 +22,7 @@ if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction S
         Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
         Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
         Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
+        Set-Content -Path $taskvedaMarker -Value "taskveda-ai" -NoNewline
         $ProgressPreference = $prev
         Write-Host "TaskVeda AI runtime ready."
     } catch {
