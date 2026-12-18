@@ -10,6 +10,11 @@ set "XDG_CACHE_HOME=%TASKVEDA_AI_HOME%\cache-home"
 set OPENAI_API_KEY=
 set ANTHROPIC_API_KEY=
 
+if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\activate-license.ps1"
+  if errorlevel 1 exit /b 1
+)
+
 if "%~1"=="--version" goto :version
 if "%~1"=="-v" goto :version
 if "%~1"=="version" goto :version
