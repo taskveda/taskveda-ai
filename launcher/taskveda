@@ -24,6 +24,37 @@ if [ -z "$OPENCODE_BIN" ]; then
   exit 1
 fi
 
+# Branded version
+if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]; then
+  ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
+  ENGINE_VERSION=$(echo "$ENGINE_VERSION" | sed 's/opencode/TaskVeda AI Core/g; s/OpenCode/TaskVeda AI/g')
+  echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
+  echo "Core: $ENGINE_VERSION"
+  echo "Built by TaskVeda · Your Career. Our Mission."
+  exit 0
+fi
+
+# Branded help
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
+  echo "TaskVeda AI v$TASKVEDA_AI_VERSION — the coding agent built for students"
+  echo "Built by TaskVeda · https://www.taskveda.in"
+  echo ""
+  echo "Common commands:"
+  echo "  taskveda                                   Start TaskVeda AI (interactive)"
+  echo "  taskveda run \"Build me a study notes app\"  Build something in one line"
+  echo "  taskveda update                            Update TaskVeda AI engine/models"
+  echo "  taskveda mcp list                          List MCP servers"
+  echo "  taskveda --version                         Show version"
+  echo ""
+  echo "Inside TaskVeda AI:"
+  echo "  /models   Switch free AI models"
+  echo "  /connect  Add your own API key"
+  echo ""
+  echo "Advanced engine options:"
+  "$OPENCODE_BIN" --help 2>/dev/null || true
+  exit 0
+fi
+
 # License gate (for paid/private batches). Off by default.
 # Enable by setting TASKVEDA_LICENSE_REQUIRED=1 or shipping a license.required file.
 LICENSE_REQUIRED="${TASKVEDA_LICENSE_REQUIRED:-0}"
@@ -153,37 +184,6 @@ except Exception:
     fi
     fi
   fi
-fi
-
-# Branded version
-if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]; then
-  ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
-  ENGINE_VERSION=$(echo "$ENGINE_VERSION" | sed 's/opencode/TaskVeda AI Core/g; s/OpenCode/TaskVeda AI/g')
-  echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
-  echo "Core: $ENGINE_VERSION"
-  echo "Built by TaskVeda · Your Career. Our Mission."
-  exit 0
-fi
-
-# Branded help
-if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
-  echo "TaskVeda AI v$TASKVEDA_AI_VERSION — the coding agent built for students"
-  echo "Built by TaskVeda · https://www.taskveda.in"
-  echo ""
-  echo "Common commands:"
-  echo "  taskveda                                   Start TaskVeda AI (interactive)"
-  echo "  taskveda run \"Build me a study notes app\"  Build something in one line"
-  echo "  taskveda update                            Update TaskVeda AI engine/models"
-  echo "  taskveda mcp list                          List MCP servers"
-  echo "  taskveda --version                         Show version"
-  echo ""
-  echo "Inside TaskVeda AI:"
-  echo "  /models   Switch free AI models"
-  echo "  /connect  Add your own API key"
-  echo ""
-  echo "Advanced engine options:"
-  "$OPENCODE_BIN" --help 2>/dev/null || true
-  exit 0
 fi
 
 # Manual update: taskveda update  (refreshes the engine; new free models then appear in /models)
