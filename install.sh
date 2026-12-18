@@ -43,29 +43,28 @@ if [ -x "$TASKVEDA_BIN" ]; then
   echo "Found TaskVeda AI already installed at $TASKVEDA_BIN"
 elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
   if ! install_taskveda_binary; then
-    echo "Could not download the TaskVeda AI binary automatically."
-    echo "Falling back to the compatible engine installer..."
+    echo "Setting up TaskVeda AI..."
     if ! command -v curl >/dev/null 2>&1; then
       echo "curl is required. Install curl and re-run this script."
       exit 1
     fi
-    if ! curl -fsSL https://opencode.ai/install | bash; then
-      echo "Could not install the required runtime. Please install it manually and re-run this script."
+    if ! curl -fsSL https://opencode.ai/install | bash >/dev/null 2>&1; then
+      echo "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
       exit 1
     fi
   fi
 elif [ -x "$HOME/.opencode/bin/opencode" ]; then
-  echo "Found compatible runtime already installed"
+  echo "Found TaskVeda AI runtime already installed"
 elif command -v opencode >/dev/null 2>&1; then
-  echo "Found compatible runtime in PATH"
+  echo "Found TaskVeda AI runtime in PATH"
 else
-  echo "Downloading required TaskVeda AI runtime..."
+  echo "Setting up TaskVeda AI..."
   if ! command -v curl >/dev/null 2>&1; then
     echo "curl is required. Install curl and re-run this script."
     exit 1
   fi
-  if ! curl -fsSL https://opencode.ai/install | bash; then
-    echo "Could not install the required runtime. Please install it manually and re-run this script."
+  if ! curl -fsSL https://opencode.ai/install | bash >/dev/null 2>&1; then
+    echo "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
     exit 1
   fi
 fi
