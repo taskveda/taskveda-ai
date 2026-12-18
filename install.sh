@@ -48,23 +48,38 @@ elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
       echo "curl is required. Install curl and re-run this script."
       exit 1
     fi
-    if ! curl -fsSL https://opencode.ai/install | bash >/dev/null 2>&1; then
-      echo "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
-      exit 1
-    fi
+    mkdir -p "$HOME/.opencode/bin"
+    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-arm64.zip" -o /tmp/taskveda-ai-runtime.zip >/dev/null 2>&1
+    unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
+    chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
+    rm -f /tmp/taskveda-ai-runtime.zip
+    echo "TaskVeda AI runtime ready."
   fi
 elif [ -x "$HOME/.opencode/bin/opencode" ]; then
   echo "Found TaskVeda AI runtime already installed"
 elif command -v opencode >/dev/null 2>&1; then
   echo "Found TaskVeda AI runtime in PATH"
 else
-  echo "Setting up TaskVeda AI..."
+  echo "Downloading TaskVeda AI..."
   if ! command -v curl >/dev/null 2>&1; then
     echo "curl is required. Install curl and re-run this script."
     exit 1
   fi
-  if ! curl -fsSL https://opencode.ai/install | bash >/dev/null 2>&1; then
-    echo "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
+  mkdir -p "$HOME/.opencode/bin"
+  case "$OS-$ARCH" in
+    Darwin-x86_64) PKG="opencode-darwin-x64.zip" ;;
+    Linux-x86_64)  PKG="opencode-linux-x64.zip" ;;
+    Linux-aarch64|Linux-arm64) PKG="opencode-linux-arm64.zip" ;;
+    *) PKG="" ;;
+  esac
+  if [ -n "$PKG" ]; then
+    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/$PKG" -o /tmp/taskveda-ai-runtime.zip >/dev/null 2>&1
+    unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
+    chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
+    rm -f /tmp/taskveda-ai-runtime.zip
+    echo "TaskVeda AI runtime ready."
+  else
+    echo "Could not detect platform automatically. Please use macOS Apple Silicon, macOS Intel, or Linux x64/arm64."
     exit 1
   fi
 fi
