@@ -31,6 +31,9 @@ if [ -f "$TASKVEDA_HOME/license.required" ]; then LICENSE_REQUIRED=1; fi
 LICENSE_FILE="$TASKVEDA_HOME/license.json"
 LICENSE_KEY_FILE="$TASKVEDA_HOME/license.key"
 LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-}"
+if [ -z "$LICENSE_ENDPOINT" ] && [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
+  LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint")
+fi
 if [ "$LICENSE_REQUIRED" = "1" ]; then
   mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
   DEVICE_ID=""
