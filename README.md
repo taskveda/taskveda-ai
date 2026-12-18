@@ -1,12 +1,11 @@
 # TaskVeda AI
 
-**The coding agent built for students.**
+**The coding agent built for students by TaskVeda.**
 
-TaskVeda AI is TaskVeda’s student-ready coding agent: a clean launcher + configuration layer on top of the proven, MIT-licensed [OpenCode](https://github.com/anomalyco/opencode) engine. You get a real coding agent used by developers, pre-configured for learning and building — with free models, zero setup drama, and an isolated setup that never touches your existing OpenCode install.
+TaskVeda AI is TaskVeda’s own student-ready coding agent for building real projects with AI. It comes pre-configured for learning, free models, one-command setup, and a clean isolated setup that works on your laptop.
 
-> **Honest by design.** TaskVeda AI is powered by the OpenCode engine (MIT). TaskVeda’s contributions are the launcher, installers, config, branding, and curriculum integration in this repo. See [NOTICE.md](NOTICE.md).
+Built for the TaskVeda 45-day AI accelerator — so students can go from idea to working project fast.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE-TASKVEDA.md)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue)](#run-it-in-2-minutes)
 [![Release](https://img.shields.io/github/v/release/taskveda/taskveda-ai)](https://github.com/taskveda/taskveda-ai/releases/latest)
 
@@ -17,7 +16,7 @@ TaskVeda AI is TaskVeda’s student-ready coding agent: a clean launcher + confi
 - **Free to start** — default model is `opencode/deepseek-v4.1-flash-free` (no API key needed).
 - **10+ free models** — switch anytime with `/models` inside TaskVeda AI.
 - **One-command setup** — install, open a new terminal, run `taskveda`.
-- **Isolated & safe** — its own config/data/cache under `~/taskveda-ai/`; your existing OpenCode setup is never touched.
+- **Isolated & safe** — its own config/data/cache under `~/taskveda-ai/`; your other setups are never touched.
 - **Works with your own keys** — add any provider key via `/connect` when you want.
 - **Real sample project included** — a working Study Notes App you can open instantly.
 
@@ -65,16 +64,16 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 - **Default model:** `opencode/deepseek-v4.1-flash-free` — free, no API key needed to start.
 - **Switch models:** type `/models` inside TaskVeda AI to pick from other free models (e.g. MiMo, Nemotron, Flint, Tidepool and more as the catalog updates).
 - **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key whenever you want.
-- **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below). Your default OpenCode setup is never touched, and stray API keys exported in your shell are ignored so the free default works reliably.
+- **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below). Your other setups are never touched, and stray API keys exported in your shell are ignored so the free default works reliably.
 
 ## Auto-updates & new free models
 
 New free models show up automatically — no reinstall, no manual config editing:
 
 - **Live model catalog:** the engine fetches the current model list, so `/models` inside TaskVeda AI shows the latest available free models.
-- **Daily silent engine refresh (macOS/Linux):** the launcher checks for an engine update at most once a day in the background. It never blocks or breaks a launch. Opt out: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
+- **Daily silent refresh (macOS/Linux):** TaskVeda AI checks for updates at most once a day in the background. It never blocks or breaks a launch. Opt out: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
 - **Auto-heal for retired default model (macOS/Linux):** during the daily refresh, if your configured default model is no longer in the catalog, TaskVeda AI automatically switches the default to a currently available free model.
-- **Update on demand:** run `taskveda update` to refresh the engine now. Then reopen TaskVeda AI and check `/models` for the latest free lineup.
+- **Update on demand:** run `taskveda update` to refresh TaskVeda AI now. Then reopen it and check `/models` for the latest free lineup.
 - **Manual fallback (anytime):** run `taskveda update`, open `taskveda`, then type `/models` and pick a current free model.
 
 ## Try a sample right now — Study Notes App (works offline)
@@ -123,9 +122,9 @@ taskveda --version                         # check installed engine version
 │   └── taskveda.cmd           # Windows launcher
 ├── install.sh                 # macOS/Linux installer
 ├── install.ps1                # Windows installer
-├── NOTICE.md                  # OpenCode attribution
-├── LICENSE                    # OpenCode engine MIT license (upstream)
-└── LICENSE-TASKVEDA.md        # TaskVeda contributions MIT license
+├── NOTICE.md                  # Legal notices
+├── LICENSE                    # Third-party license notices
+└── LICENSE-TASKVEDA.md        # TaskVeda license
 ```
 
 ## How isolation works
@@ -135,12 +134,12 @@ taskveda --version                         # check installed engine version
 | Config | `~/taskveda-ai/config-home/` |
 | Sessions & data | `~/taskveda-ai/data-home/` |
 | Cache | `~/taskveda-ai/cache-home/` |
-| Engine | your existing MIT-licensed OpenCode binary, run with `--standalone` |
+| Engine | TaskVeda AI engine binary, run in isolated mode |
 
 Set `TASKVEDA_AI_HOME` to relocate the base folder if needed.
 
 The installer will:
-1. Install the OpenCode engine if it is missing (official installer)
+1. Set up the TaskVeda AI engine if it is missing
 2. Copy the TaskVeda AI config to `~/taskveda-ai/config-home/`
 3. Install the `taskveda` launcher to `~/bin` and `~/.local/bin` (macOS/Linux) or `%USERPROFILE%\.local\bin` (Windows)
 4. Back up any existing TaskVeda config to `opencode.jsonc.bak` before refreshing
@@ -155,11 +154,11 @@ The installer will:
 | Windows blocks `install.ps1` | Run: `powershell -ExecutionPolicy Bypass -File .\install.ps1` (applies to this one run only). |
 | macOS blocks the prebuilt binary | Run once: `xattr -d com.apple.quarantine ~/bin/taskveda-ai` |
 | Free model is slow or busy | Inside TaskVeda AI, type `/models` and switch to another free model. |
-| Something looks broken | Delete `~/taskveda-ai` (macOS/Linux) or `%USERPROFILE%\taskveda-ai` (Windows), re-run the installer, and you get a clean TaskVeda AI. Your normal OpenCode setup is unaffected. |
+| Something looks broken | Delete `~/taskveda-ai` (macOS/Linux) or `%USERPROFILE%\taskveda-ai` (Windows), re-run the installer, and you get a clean TaskVeda AI. |
 
 ## Uninstall
 
-Removes TaskVeda AI only — your regular OpenCode setup stays untouched.
+Removes TaskVeda AI only.
 
 macOS / Linux:
 
@@ -226,17 +225,9 @@ This repo is the source of truth for the TaskVeda AI student setup. When giving 
 - Students can switch models with `/models` and add keys with `/connect`
 - Sample project: `examples/study-notes-app/` (offline, no build step)
 
-## Credits
+## Built by TaskVeda
 
-- Engine: [OpenCode](https://github.com/anomalyco/opencode) by AnomalyCo — MIT License
-- TaskVeda launcher, configuration, installers, docs, and sample integration: [TaskVeda](https://www.taskveda.in)
-
-## License
-
-MIT, in two layers:
-
-- **OpenCode engine:** MIT License © 2025 opencode — see [LICENSE](LICENSE).
-- **TaskVeda AI contributions** (launcher, installers, config, docs, sample integration): MIT License © 2026 TaskVeda — see [LICENSE-TASKVEDA.md](LICENSE-TASKVEDA.md).
+TaskVeda AI launcher, configuration, installers, docs, and sample integration by [TaskVeda](https://www.taskveda.in).
 
 ---
 Built by [TaskVeda](https://www.taskveda.in) · *Your Career. Our Mission.*

@@ -65,9 +65,9 @@ exit /b %ERRORLEVEL%
 :version
 echo TaskVeda AI v%TASKVEDA_AI_VERSION%
 if exist "%USERPROFILE%\.opencode\bin\opencode.exe" (
-  for /f "delims=" %%V in ('"%USERPROFILE%\.opencode\bin\opencode.exe" --version 2^>nul') do echo Engine: %%V
+  for /f "delims=" %%V in ('"%USERPROFILE%\.opencode\bin\opencode.exe" --version 2^>nul') do echo Core: %%V
 ) else (
-  where opencode >nul 2>&1 && for /f "delims=" %%V in ('opencode --version 2^>nul') do echo Engine: %%V
+  where opencode >nul 2>&1 && for /f "delims=" %%V in ('opencode --version 2^>nul') do echo Core: %%V
 )
 echo Built by TaskVeda · Your Career. Our Mission.
 exit /b 0

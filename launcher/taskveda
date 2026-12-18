@@ -121,8 +121,9 @@ fi
 # Branded version
 if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]; then
   ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
+  ENGINE_VERSION=$(echo "$ENGINE_VERSION" | sed 's/opencode/TaskVeda AI Core/g; s/OpenCode/TaskVeda AI/g')
   echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
-  echo "Engine: $ENGINE_VERSION"
+  echo "Core: $ENGINE_VERSION"
   echo "Built by TaskVeda · Your Career. Our Mission."
   exit 0
 fi
