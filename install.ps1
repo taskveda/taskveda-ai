@@ -11,11 +11,18 @@ Write-Host "Installing TaskVeda AI..."
 # 1) Ensure the TaskVeda AI runtime exists
 $opencodeExe = Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"
 if (-not (Test-Path $opencodeExe) -and -not (Get-Command opencode -ErrorAction SilentlyContinue)) {
-    Write-Host "Setting up TaskVeda AI..."
+    Write-Host "Downloading TaskVeda AI..."
     try {
         $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
-        Invoke-RestMethod -Uri https://opencode.ai/install.ps1 | Invoke-Expression *> $null
+        $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
+        New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
+        $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
+        $url = "https://github.com/anomalyco/opencode/releases/latest/download/opencode-windows-x64.zip"
+        Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+        Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
+        Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
         $ProgressPreference = $prev
+        Write-Host "TaskVeda AI runtime ready."
     } catch {
         Write-Host "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
         throw
