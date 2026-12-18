@@ -34,6 +34,11 @@ LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-}"
 if [ -z "$LICENSE_ENDPOINT" ] && [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
   LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint")
 fi
+if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ]; then
+  # License required but endpoint not configured yet — don't block users.
+  LICENSE_REQUIRED=0
+fi
+
 if [ "$LICENSE_REQUIRED" = "1" ]; then
   mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
   DEVICE_ID=""
@@ -79,9 +84,10 @@ print('1' if d.get('status')=='active' and d.get('device_id') else '0')
       exit 1
     fi
     if [ -z "$LICENSE_ENDPOINT" ]; then
-      echo "License server not configured. Contact TaskVeda support." >&2
-      exit 1
-    fi
+      echo "TaskVeda AI license server not configured yet. Skipping activation for now." >&2
+      LICENSE_KEY=""
+      ACTIVATED=1
+    else
     MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
     RESP=$(curl -fsS -X POST "$LICENSE_ENDPOINT" -H "Content-Type: application/json" -d "{\"action\":\"activate\",\"key\":\"$LICENSE_KEY\",\"device_id\":\"$DEVICE_ID\",\"machine_hint\":\"$MACHINE_HINT\"}" 2>/dev/null || true)
     OK=$(printf '%s' "$RESP" | python3 -c "import sys,json; 
@@ -114,6 +120,7 @@ except Exception:
       echo "Activation failed: $ERR" >&2
       echo "This license may be invalid, revoked, or already used on another device. Contact TaskVeda." >&2
       exit 1
+    fi
     fi
   fi
 fi
