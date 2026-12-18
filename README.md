@@ -1,161 +1,164 @@
-<div align="center">
+# TaskVeda AI
 
-<h1>TaskVeda AI</h1>
+**The coding agent built for students by TaskVeda.**
 
-<h3>Your AI coding partner. Built for students.</h3>
+TaskVeda AI is TaskVeda’s own student-ready coding agent for building real projects with AI. It comes pre-configured for learning, free models, one-command setup, and a clean isolated setup that works on your laptop.
 
-<p>One command to install. Free models. Real projects.</p>
+Built for the TaskVeda 45-day AI accelerator — so students can go from idea to working project fast.
 
-<p><img src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-111111?style=flat-square" alt="macOS Linux Windows"> &nbsp;<img src="https://img.shields.io/badge/Free%20to%20start-FF6B2C?style=flat-square" alt="Free to start"></p>
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue)](#run-it-in-2-minutes)
+[![Release](https://img.shields.io/github/v/release/taskveda/taskveda-ai)](https://github.com/taskveda/taskveda-ai/releases/latest)
 
-<p><a href="https://github.com/taskveda/taskveda-ai/releases/latest">Download</a> &nbsp;·&nbsp; <a href="#get-started">Get started</a> &nbsp;·&nbsp; <a href="https://www.taskveda.in">taskveda.in</a></p>
+**⬇️ Download:** [TaskVeda AI (latest release)](https://github.com/taskveda/taskveda-ai/releases/latest) · Command: `taskveda` · Built by [TaskVeda](https://www.taskveda.in)
 
-</div>
+## What you get
 
----
+- **Free to start** — default model is `opencode/deepseek-v4.1-flash-free` (no API key needed).
+- **10+ free models** — switch anytime with `/models` inside TaskVeda AI.
+- **One-command setup** — install, open a new terminal, run `taskveda`.
+- **Isolated & safe** — its own config/data/cache under `~/taskveda-ai/`; your other setups are never touched.
+- **Works with your own keys** — add any provider key via `/connect` when you want.
+- **Real sample project included** — a working Study Notes App you can open instantly.
 
-## A professional coding agent, made for learning
+## Run it in 2 minutes
 
-TaskVeda AI turns a prompt into a working project. It is pre-configured for students: free models, a clean isolated setup, and a one-line install. No account, no credit card, no configuration.
-
-Built for the TaskVeda 45-day AI accelerator — and useful long after it ends.
-
----
-
-## Why TaskVeda AI
-
-| | |
-|:---:|:---|
-| **Free from the first prompt** | A pre-configured free model works immediately. No API key required. |
-| **Your setup stays untouched** | Config, sessions and cache live in their own private folder. |
-| **Switch models in a second** | Type `/models` inside TaskVeda AI to choose from free models. |
-| **Bring your own key, if you want** | Type `/connect` to add a provider key whenever you're ready. |
-| **A real project, included** | A working Study Notes App is in the repo. Open it instantly, no install. |
-
----
-
-## Get started
-
-### macOS / Linux
+### macOS / Linux (Terminal)
 
 ```bash
-curl -fsSLO https://www.taskveda.in/downloads/taskveda-ai.zip
-unzip -o taskveda-ai.zip && cd taskveda-ai
+git clone https://github.com/taskveda/taskveda-ai.git
+cd taskveda-ai
 chmod +x install.sh launcher/taskveda
 ./install.sh
 ```
 
-Open a **new** terminal window, then:
+Then **open a NEW terminal window** (so your PATH updates) and run:
 
 ```bash
-taskveda
-taskveda run "Build me a study notes app"
+taskveda                                      # interactive coding agent (TUI)
+taskveda run "Build me a study notes app"     # build something in one line
 ```
 
-### Windows
+No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Releases](https://github.com/taskveda/taskveda-ai/releases/latest), unzip it, open a terminal in the folder, and run `./install.sh`.
+
+**macOS Apple Silicon (direct TaskVeda download):** the installer downloads the `taskveda-ai` binary automatically. You can also download it manually from the [latest release](https://github.com/taskveda/taskveda-ai/releases/latest), place it at `~/bin/taskveda-ai`, then run `chmod +x ~/bin/taskveda-ai`. The `taskveda` command uses this TaskVeda binary when present.
+
+### Windows (PowerShell)
 
 ```powershell
-Invoke-WebRequest https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile taskveda-ai.zip
-Expand-Archive taskveda-ai.zip -Force
+git clone https://github.com/taskveda/taskveda-ai.git
 cd taskveda-ai
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Open a **new** PowerShell window, then:
+Then **open a NEW PowerShell window** and run:
 
 ```powershell
-taskveda
-taskveda run "Build me a study notes app"
+taskveda                                      # interactive coding agent (TUI)
+taskveda run "Build me a study notes app"     # build something in one line
 ```
 
-Download the ZIP directly from [taskveda.in](https://www.taskveda.in/taskveda-ai.html), unzip, and run the installer from that folder.
+No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Releases](https://github.com/taskveda/taskveda-ai/releases/latest), unzip it, open PowerShell in the folder, and run the install command above.
 
----
+## First run
 
-## Try the sample app
+- **Default model:** `opencode/deepseek-v4.1-flash-free` — free, no API key needed to start.
+- **Switch models:** type `/models` inside TaskVeda AI to pick from other free models (e.g. MiMo, Nemotron, Flint, Tidepool and more as the catalog updates).
+- **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key whenever you want.
+- **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below). Your other setups are never touched, and stray API keys exported in your shell are ignored so the free default works reliably.
 
-No install, no network. Open [`examples/study-notes-app/index.html`](examples/study-notes-app/index.html) in any browser.
+## Auto-updates & new free models
 
-Notes, search, flashcards, dark mode — everything stays in your browser.
+New free models show up automatically — no reinstall, no manual config editing:
 
----
+- **Live model catalog:** the engine fetches the current model list, so `/models` inside TaskVeda AI shows the latest available free models.
+- **Daily silent refresh (macOS/Linux):** TaskVeda AI checks for updates at most once a day in the background. It never blocks or breaks a launch. Opt out: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
+- **Auto-heal for retired default model (macOS/Linux):** during the daily refresh, if your configured default model is no longer in the catalog, TaskVeda AI automatically switches the default to a currently available free model.
+- **Update on demand:** run `taskveda update` to refresh TaskVeda AI now. Then reopen it and check `/models` for the latest free lineup.
+- **Manual fallback (anytime):** run `taskveda update`, open `taskveda`, then type `/models` and pick a current free model.
 
-## Commands
+## Try a sample right now — Study Notes App (works offline)
+
+This sample app is included in the repo as a verified starter project.
+
+**Option A — instant (no install, no network):** open [`examples/study-notes-app/index.html`](examples/study-notes-app/index.html) in any browser (Windows: double-click the file). Add a note, search it, open Study Mode for flashcards, toggle dark mode. Notes stay in your browser’s `localStorage` — private, nothing leaves your laptop.
+
+**Option B — serve it like a real app:**
+
+```bash
+cd examples/study-notes-app
+python3 -m http.server 8000    # Windows: py -m http.server 8000
+# open http://localhost:8000
+```
+
+**Then build your own:** go back to the repo root and try
+
+```bash
+taskveda run "Build me a resume analyzer web app"
+```
+
+That’s the TaskVeda flow: one prompt, a working project, then improve it with follow-up prompts.
+
+## Commands you’ll use most
+
+```bash
+taskveda                                   # start interactive TUI
+taskveda run "Build me a portfolio site"   # one-shot build
+taskveda update                            # refresh the engine
+taskveda mcp list                          # list MCP servers
+taskveda --version                         # check installed engine version
+```
+
+## Repo structure
 
 ```text
-taskveda                                    Start TaskVeda AI
-taskveda run "Build me a portfolio site"    Build something in one line
-taskveda update                             Update models and engine
-taskveda mcp list                           List MCP servers
-taskveda --version                          Show version
+.
+├── config/taskveda-ai/        # TaskVeda default config (model + UI)
+│   ├── config.jsonc
+│   └── cli.json
+├── examples/
+│   └── study-notes-app/       # Offline sample app (HTML/CSS/JS)
+├── launcher/
+│   ├── taskveda               # macOS/Linux launcher
+│   └── taskveda.cmd           # Windows launcher
+├── install.sh                 # macOS/Linux installer
+├── install.ps1                # Windows installer
+├── NOTICE.md                  # Legal notices
+├── LICENSE                    # Third-party license notices
+└── LICENSE-TASKVEDA.md        # TaskVeda license
 ```
 
-Inside TaskVeda AI: `/models` to switch free models, `/connect` to add your own key.
-
----
-
-## License access
-
-For TaskVeda's paid student batches, each student activates with a personal license key.
-
-```text
-Run taskveda  →  Enter your key  →  Activated on this device  →  TaskVeda AI opens
-```
-
-One key, one student, one device. Keys are verified locally against encrypted hashes, and stored encrypted on the device. After activation, TaskVeda opens directly.
-
-Owner setup: `admin/AUTOMATION-SETUP.md` · `admin/PRIVATE-BATCH-LICENSING.md`
-
----
-
-## Everything else
-
-<details>
-<summary><b>Auto-updates</b></summary>
-
-<br>
-
-New free models appear automatically. Daily background refresh checks for updates (macOS/Linux); `taskveda update` does it on demand everywhere. If a default model retires, TaskVeda AI switches to a current free model automatically on macOS/Linux, or you can pick one with `/models`.
-
-Opt out of background refresh: `TASKVEDA_NO_AUTOUPDATE=1 taskveda`
-
-</details>
-
-<details>
-<summary><b>How isolation works</b></summary>
-
-<br>
+## How isolation works
 
 | Piece | Location |
-|:---|:---|
+|---|---|
 | Config | `~/taskveda-ai/config-home/` |
 | Sessions & data | `~/taskveda-ai/data-home/` |
 | Cache | `~/taskveda-ai/cache-home/` |
+| Engine | TaskVeda AI engine binary, run in isolated mode |
 
-Set `TASKVEDA_AI_HOME` to relocate the folder. The installer backs up an existing config before refreshing it.
+Set `TASKVEDA_AI_HOME` to relocate the base folder if needed.
 
-</details>
+The installer will:
+1. Set up the TaskVeda AI engine if it is missing
+2. Copy the TaskVeda AI config to `~/taskveda-ai/config-home/`
+3. Install the `taskveda` launcher to `~/bin` and `~/.local/bin` (macOS/Linux) or `%USERPROFILE%\.local\bin` (Windows)
+4. Back up any existing TaskVeda config to `opencode.jsonc.bak` before refreshing
 
-<details>
-<summary><b>Troubleshooting</b></summary>
-
-<br>
+## Troubleshooting
 
 | Problem | Fix |
-|:---|:---|
-| `taskveda: command not found` | Open a new terminal window. Until then use `~/bin/taskveda` (macOS/Linux) or `%USERPROFILE%\.local\bin\taskveda.cmd` (Windows). |
-| "engine not found" on launch | Re-run the installer, then launch again. |
-| Model unavailable | Run `taskveda update`, then `/models` and choose a current free model. |
-| Windows blocks `install.ps1` | Run `powershell -ExecutionPolicy Bypass -File .\install.ps1`. |
-| macOS blocks the binary | Run once: `xattr -d com.apple.quarantine ~/bin/taskveda-ai` |
-| Something looks broken | Delete `~/taskveda-ai`, re-run the installer. A clean setup is restored. |
+|---|---|
+| `taskveda: command not found` | Open a **new** terminal window. Until then use the full path: `~/bin/taskveda` (macOS/Linux) or `%USERPROFILE%\.local\bin\taskveda.cmd` (Windows). |
+| "engine not found" on launch | Re-run the installer (`./install.sh` / `.\install.ps1`) — it installs the engine if missing — then launch again. |
+| Default model is unavailable / retired | Run `taskveda update`, open `taskveda`, then type `/models` and pick a current free model. |
+| Windows blocks `install.ps1` | Run: `powershell -ExecutionPolicy Bypass -File .\install.ps1` (applies to this one run only). |
+| macOS blocks the prebuilt binary | Run once: `xattr -d com.apple.quarantine ~/bin/taskveda-ai` |
+| Free model is slow or busy | Inside TaskVeda AI, type `/models` and switch to another free model. |
+| Something looks broken | Delete `~/taskveda-ai` (macOS/Linux) or `%USERPROFILE%\taskveda-ai` (Windows), re-run the installer, and you get a clean TaskVeda AI. |
 
-</details>
+## Uninstall
 
-<details>
-<summary><b>Uninstall</b></summary>
-
-<br>
+Removes TaskVeda AI only.
 
 macOS / Linux:
 
@@ -163,35 +166,68 @@ macOS / Linux:
 rm -rf ~/taskveda-ai ~/bin/taskveda ~/.local/bin/taskveda ~/bin/taskveda-ai
 ```
 
-Windows:
+Windows (PowerShell):
 
 ```powershell
 Remove-Item -Recurse -Force "$env:USERPROFILE\taskveda-ai" -ErrorAction SilentlyContinue
 Remove-Item -Force "$env:USERPROFILE\.local\bin\taskveda.cmd" -ErrorAction SilentlyContinue
 ```
 
-</details>
+## Paid batch license (how it works)
 
-<details>
-<summary><b>Repository layout</b></summary>
-
-<br>
+For TaskVeda’s paid 50-student batch, access can be controlled with a per-student license key.
 
 ```text
-config/taskveda-ai/     Default config + license hashes
-examples/               Study Notes App sample
-launcher/               macOS/Linux + Windows launchers
-install.sh / install.ps1  Installers
-admin/                  License automation and setup guides
-NOTICE.md / LICENSE*    Legal notices
+Student runs taskveda
+      |
+      v
+Already activated on this device?
+      |
+  YES +--> Open TaskVeda AI
+      |
+      NO
+      v
+Enter license key
+      |
+      v
+Launcher sends key + device ID to TaskVeda license server
+      |
+      v
+Server validates key
+      |
+  +---+---+
+  |       |
+ OK     NOT OK
+  |       |
+  v       v
+Save     Block with clear error
+activation  (invalid / revoked / device limit)
+  |
+  v
+Open TaskVeda AI
 ```
 
-</details>
+**What this means**
+- 1 license key = 1 paid student (default: 1 device).
+- First run: student pastes key once.
+- After activation: TaskVeda opens normally on that device.
+- TaskVeda can revoke misused keys or limit devices.
+
+See `admin/PRIVATE-BATCH-LICENSING.md` and `admin/AUTOMATION-SETUP.md` for the owner-side setup.
+
+## For mentors / prompt engineering
+
+This repo is the source of truth for the TaskVeda AI student setup. When giving prompts to students (or using this repo as context for AI-assisted prompt engineering), the key facts are:
+
+- Launcher command: `taskveda` (interactive) / `taskveda run "..."` (one-shot)
+- Default config: `config/taskveda-ai/config.jsonc`
+- Free default model: `opencode/deepseek-v4.1-flash-free`
+- Students can switch models with `/models` and add keys with `/connect`
+- Sample project: `examples/study-notes-app/` (offline, no build step)
+
+## Built by TaskVeda
+
+TaskVeda AI launcher, configuration, installers, docs, and sample integration by [TaskVeda](https://www.taskveda.in).
 
 ---
-
-<div align="center">
-
-Built by <a href="https://www.taskveda.in">TaskVeda</a> · <em>Your Career. Our Mission.</em>
-
-</div>
+Built by [TaskVeda](https://www.taskveda.in) · *Your Career. Our Mission.*
