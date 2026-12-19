@@ -1,82 +1,95 @@
 $ErrorActionPreference = 'Stop'
-$home = $env:TASKVEDA_AI_HOME
-if (-not $home) { $home = Join-Path $env:USERPROFILE 'taskveda-ai' }
-$required = (Test-Path (Join-Path $home 'license.required'))
-$licenseFile = Join-Path $home 'license.json'
-$hashesFile = Join-Path $home 'license-hashes.txt'
-$trialsFile = Join-Path $home 'license-trials.json'
-$deviceFile = Join-Path $home 'device.id'
-if (-not $required) { exit 0 }
-function Read-License($path,$did){
-  $raw = [IO.File]::ReadAllBytes($path)
-  try { $obj = [Text.Encoding]::UTF8.GetString($raw) | ConvertFrom-Json } catch {
-    $salt=[Text.Encoding]::UTF8.GetBytes(('TVAI::'+$did+'::taskveda'))
-    $key=[System.Security.Cryptography.SHA256]::Create().ComputeHash($salt)
-    $data=[Convert]::FromBase64String([Text.Encoding]::UTF8.GetString($raw))
-    $dec=New-Object byte[] $data.Length
-    for($i=0;$i -lt $data.Length;$i++){ $dec[$i]=$data[$i] -bxor $key[$i % $key.Length] }
-    $obj = [Text.Encoding]::UTF8.GetString($dec) | ConvertFrom-Json
-  }
-  return $obj
+$Endpoint = 'https://script.google.com/macros/s/AKfycbzuerKk3gMOokWLqO1GorA3yM06jQTkU7owuoIO1qih7me-8dixvcD2JK_au695Sf_l3g/exec'
+$homeDir = $env:TASKVEDA_AI_HOME
+if (-not $homeDir) { $homeDir = Join-Path $env:USERPROFILE 'taskveda-ai' }
+$deviceFile = Join-Path $homeDir 'device.id'
+$metaFile = Join-Path $homeDir 'license.meta'
+$licenseFile = Join-Path $homeDir 'license.json'
+$keyFile = Join-Path $homeDir 'license.key'
+New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
+
+$deviceId = if (Test-Path $deviceFile) { (Get-Content $deviceFile -Raw).Trim() } else { '' }
+if (-not $deviceId) {
+  $deviceId = [guid]::NewGuid().ToString()
+  Set-Content -Path $deviceFile -Value $deviceId -NoNewline
 }
-function Write-License($path,$obj,$did){
-  $raw=[Text.Encoding]::UTF8.GetBytes(($obj|ConvertTo-Json -Compress))
-  $salt=[Text.Encoding]::UTF8.GetBytes(('TVAI::'+$did+'::taskveda'))
-  $key=[System.Security.Cryptography.SHA256]::Create().ComputeHash($salt)
-  $enc=New-Object byte[] $raw.Length
-  for($i=0;$i -lt $raw.Length;$i++){ $enc[$i]=$raw[$i] -bxor $key[$i % $key.Length] }
-  [IO.File]::WriteAllBytes($path, [Text.Encoding]::UTF8.GetBytes([Convert]::ToBase64String($enc)))
+
+function Post-Json([string]$payload) {
+  $bytes = [Text.Encoding]::UTF8.GetBytes($payload)
+  $req = [Net.HttpWebRequest]::Create($Endpoint)
+  $req.Method = 'POST'
+  $req.ContentType = 'application/json'
+  $req.ContentLength = $bytes.Length
+  $req.Timeout = 20000
+  $stream = $req.GetRequestStream()
+  $stream.Write($bytes, 0, $bytes.Length)
+  $stream.Close()
+  $resp = $req.GetResponse()
+  $reader = New-Object IO.StreamReader($resp.GetResponseStream())
+  $body = $reader.ReadToEnd()
+  $reader.Close(); $resp.Close()
+  return $body | ConvertFrom-Json
 }
-$did = if (Test-Path $deviceFile) { (Get-Content $deviceFile -Raw).Trim() } else { '' }
-if (Test-Path $licenseFile) {
+
+# Re-check saved licence at launch when online; offline uses local record.
+if (Test-Path $metaFile) {
   try {
-    $obj = Read-License $licenseFile $did
-    if ($obj.status -eq 'active' -and $obj.device_id) {
-      if ($obj.expires) {
-        $exp = [datetime]::Parse($obj.expires)
-        if ([datetime]::Today -gt $exp) {
-          Write-Host 'Your TaskVeda AI trial access has expired.'
-          Write-Host 'Contact TaskVeda to continue with the 45-day program.'
-          Remove-Item $licenseFile -Force -ErrorAction SilentlyContinue
-        } else { exit 0 }
-      } else { exit 0 }
+    $meta = Get-Content $metaFile -Raw | ConvertFrom-Json
+    if ($meta.status -eq 'active' -and $meta.device_id -eq $deviceId) {
+      $exp = [string]$meta.expires_at
+      if ($exp -and ([datetime]::Parse($exp) -lt [datetime]::UtcNow)) { throw 'expired' }
+      try {
+        $payload = '{"action":"check","key_hash":"' + $meta.key_hash + '","device_id":"' + $deviceId + '"}'
+        $r = Post-Json $payload
+        if (-not $r.ok) {
+          Write-Host "TaskVeda AI access blocked: $($r.error)"
+          Write-Host 'Contact TaskVeda support.'
+          exit 1
+        }
+      } catch {
+        # offline: allow the local record
+      }
+      exit 0
     }
-  } catch { }
-}
-if (-not (Test-Path $hashesFile) -and -not (Test-Path $trialsFile)) { exit 0 }
-Write-Host 'TaskVeda AI activation required.'
-$k = Read-Host 'Enter your TaskVeda AI license key'
-$k = $k.Trim()
-if (-not $k) { Write-Host 'License key is required.'; exit 1 }
-$h=[BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($k))).Replace('-','').ToLower()
-$ok=$false; $expires=''
-if (Test-Path $hashesFile) {
-  $hashes = Get-Content $hashesFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-  if ($hashes -contains $h) { $ok=$true }
-}
-if (-not $ok -and (Test-Path $trialsFile)) {
-  try {
-    $trials = Get-Content $trialsFile -Raw | ConvertFrom-Json
-    foreach($t in $trials){ if($t.hash -eq $h){ $ok=$true; $expires=$t.expires; break } }
-  } catch { }
-}
-if ($ok) {
-  if ($expires) {
-    $exp = [datetime]::Parse($expires)
-    if ([datetime]::Today -gt $exp) {
-      Write-Host 'Activation failed: trial_expired'
-      Write-Host 'This trial key has expired. Contact TaskVeda for the 45-day program.'
-      exit 1
-    }
+  } catch {
+    Remove-Item $metaFile -Force -ErrorAction SilentlyContinue
   }
-  if (-not $did) { $did = [guid]::NewGuid().ToString(); Set-Content -Path $deviceFile -Value $did -NoNewline }
-  $obj=@{status='active';device_id=$did;key_hash=$h;activated_at=[int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()}
-  if ($expires) { $obj['expires']=$expires }
-  Write-License $licenseFile $obj $did
-  Write-Host 'TaskVeda AI activated on this device.'
-  exit 0
-} else {
-  Write-Host 'Activation failed: invalid_key'
-  Write-Host 'This license key is invalid. Contact TaskVeda.'
+}
+
+$key = ''
+if ($env:TASKVEDA_LICENSE_KEY) { $key = $env:TASKVEDA_LICENSE_KEY.Trim() }
+if (-not $key -and (Test-Path $keyFile)) { $key = (Get-Content $keyFile -Raw).Trim() }
+if (-not $key) {
+  Write-Host 'TaskVeda AI — activation required.'
+  $key = Read-Host 'Enter your TaskVeda AI license key'
+  $key = $key.Trim()
+}
+if (-not $key) { Write-Host 'License key is required.'; exit 1 }
+
+$hint = "$env:OS|$([Environment]::OSVersion.VersionString)|$env:COMPUTERNAME"
+$hint = $hint.Substring(0, [Math]::Min(120, $hint.Length))
+$payload = @{
+  action = 'activate'; key = $key; device_id = $deviceId; machine_hint = $hint
+} | ConvertTo-Json -Compress
+
+try {
+  $r = Post-Json $payload
+} catch {
+  Write-Host 'Cannot reach the TaskVeda AI license server. Check your connection.'
   exit 1
 }
+if (-not $r.ok) {
+  Write-Host "Activation failed: $($r.error)"
+  Write-Host 'This key may be invalid, revoked, or already used on another device.'
+  exit 1
+}
+
+$hashBytes = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($key))
+$hash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLower()
+$meta = @{
+  status = 'active'; device_id = $deviceId; key_hash = $hash
+  role = [string]$r.role; expires_at = [string]$r.expires_at
+}
+$meta | ConvertTo-Json -Compress | Set-Content $metaFile
+Write-Host 'TaskVeda AI activated on this device.'
+exit 0
