@@ -3,6 +3,7 @@
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 TASKVEDA_AI_VERSION="0.1.1"
+SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
 export XDG_DATA_HOME="$TASKVEDA_HOME/data-home"
@@ -127,7 +128,7 @@ try:
 except Exception:
  print('blocked')" 2>/dev/null || echo blocked)
       echo "TaskVeda AI access blocked: $ERR" >&2
-      echo "Contact TaskVeda support." >&2
+      echo "$SUPPORT" >&2
       exit 1
     fi
   fi
@@ -145,10 +146,12 @@ if [ "$ACTIVATED" != "1" ]; then
   fi
   if [ -z "$LICENSE_KEY" ]; then
     echo "License key is required." >&2
+    echo "$SUPPORT" >&2
     exit 1
   fi
   if [ -z "$LICENSE_ENDPOINT" ]; then
     echo "TaskVeda AI license server not configured." >&2
+    echo "$SUPPORT" >&2
     exit 1
   fi
   MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
@@ -173,6 +176,7 @@ except Exception:
     read -r LICENSE_NAME
     if [ -z "$LICENSE_NAME" ]; then
       echo "Name is required for this access." >&2
+      echo "$SUPPORT" >&2
       exit 1
     fi
     RESP=$(post_activate)
@@ -206,6 +210,7 @@ except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
     echo "Activation failed: $ERR" >&2
     echo "This key may be invalid, revoked, or already used on another device." >&2
+    echo "$SUPPORT" >&2
     exit 1
   fi
 fi
