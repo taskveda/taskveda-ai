@@ -8,29 +8,26 @@ $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
 Write-Host "Installing TaskVeda AI..."
 
-# 1) Ensure the TaskVeda AI runtime exists
+# 1) Ensure the TaskVeda AI runtime exists (stable engine, no crash)
 $opencodeExe = Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"
-$taskvedaExe = Join-Path $env:USERPROFILE ".opencode\bin\taskveda-ai.exe"
-$taskvedaMarker = Join-Path $env:USERPROFILE ".opencode\bin\.taskveda-runtime"
-if (-not (Test-Path $taskvedaExe) -or -not (Test-Path $taskvedaMarker)) {
-    Write-Host "Downloading TaskVeda AI..."
+if (-not (Test-Path $opencodeExe)) {
+    Write-Host "Installing TaskVeda AI engine..."
     try {
         $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
-        $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
-        New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
-        $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
-        $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
-        Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
-        Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
-        Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
-        Set-Content -Path $taskvedaMarker -Value "taskveda-ai" -NoNewline
+        irm https://opencode.ai/install.ps1 | iex
         $ProgressPreference = $prev
-        Write-Host "TaskVeda AI runtime ready."
+        Write-Host "TaskVeda AI engine ready."
     } catch {
         Write-Host "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
+        Write-Host "Or install manually: irm https://opencode.ai/install.ps1 | iex"
         throw
     }
 }
+# Remove crashing branded binary if present
+foreach ($p in @(
+  (Join-Path $env:USERPROFILE ".opencode\bin\taskveda-ai.exe"),
+  (Join-Path $TaskVedaHome "bin\taskveda-ai.exe")
+)) { if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue } }
 
 # 2) Create isolated folders and copy config
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "config-home\opencode") | Out-Null

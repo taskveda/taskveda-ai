@@ -11,10 +11,9 @@ set OPENAI_API_KEY=
 set ANTHROPIC_API_KEY=
 
 set "TV_BINARY="
-if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe" set "TV_BINARY=%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe"
-if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
+rem Use stable engine for reliability (no Bun crash). TaskVeda AI branding is in launcher/config.
+set "TV_BINARY="
 set "BRANDED=0"
-if defined TV_BINARY set "BRANDED=1"
 
 if "%~1"=="--version" goto :version
 if "%~1"=="-v" goto :version
