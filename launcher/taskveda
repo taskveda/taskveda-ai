@@ -202,7 +202,11 @@ open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
       ACTIVATED=1
     else
     MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
-    RESP=$(curl -fsS -X POST "$LICENSE_ENDPOINT" -H "Content-Type: application/json" -d "{\"action\":\"activate\",\"key\":\"$LICENSE_KEY\",\"device_id\":\"$DEVICE_ID\",\"machine_hint\":\"$MACHINE_HINT\"}" 2>/dev/null || true)
+    # Apps Script Web Apps answer POST with a 302 to an /echo URL; -L + -d (no -X) follows it as GET.
+    JSON_PAYLOAD=$(LICENSE_KEY="$LICENSE_KEY" DEVICE_ID="$DEVICE_ID" MACHINE_HINT="$MACHINE_HINT" python3 -c "
+import json,os
+print(json.dumps({'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.environ.get('DEVICE_ID',''),'machine_hint':os.environ.get('MACHINE_HINT','')}))" 2>/dev/null || true)
+    RESP=$(curl -fsSL --max-time 20 -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
     OK=$(printf '%s' "$RESP" | python3 -c "import sys,json; 
 try:
  d=json.load(sys.stdin); print('1' if d.get('ok') else '0')
