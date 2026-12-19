@@ -110,27 +110,48 @@ except Exception: pass
   fi
 fi
 
-# Re-check with the server at launch when online. If offline, the local record still applies.
+# Re-check with the server at most once per 24h. Fast timeout so low-end/slow networks don't hang.
+# If offline or slow, the local record still applies. Revocation takes effect on next successful check.
 if [ "$ACTIVATED" = "1" ] && [ -n "$LICENSE_ENDPOINT" ] && [ -n "$KEY_HASH" ]; then
-  CHECK_PAYLOAD=$(KEY_HASH="$KEY_HASH" DEVICE_ID="$DEVICE_ID" python3 -c "
+  SHOULD_CHECK=$(META_FILE="$META_FILE" python3 -c "
+import os, json, time
+try:
+ d=json.load(open(os.environ['META_FILE']))
+ ts=int(d.get('last_check',0) or 0)
+ print('1' if (time.time()-ts) > 86400 else '0')
+except Exception:
+ print('1')
+" 2>/dev/null || echo 0)
+  if [ "$SHOULD_CHECK" = "1" ]; then
+    CHECK_PAYLOAD=$(KEY_HASH="$KEY_HASH" DEVICE_ID="$DEVICE_ID" python3 -c "
 import json,os
 print(json.dumps({'action':'check','key_hash':os.environ.get('KEY_HASH',''),'device_id':os.environ.get('DEVICE_ID','')}))" 2>/dev/null || true)
-  CHECK_RESP=$(curl -fsSL --max-time 12 -H 'Content-Type: application/json' -d "$CHECK_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
-  if [ -n "$CHECK_RESP" ]; then
-    CHECK_OK=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
+    CHECK_RESP=$(curl -fsSL --max-time 4 --connect-timeout 2 -H 'Content-Type: application/json' -d "$CHECK_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    if [ -n "$CHECK_RESP" ]; then
+      CHECK_OK=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
 try:
  d=json.load(sys.stdin); print('1' if d.get('ok') else '0')
 except Exception:
- print('0')" 2>/dev/null || echo 0)
-    if [ "$CHECK_OK" != "1" ]; then
-      ERR=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
+ print('network')" 2>/dev/null || echo network)
+      if [ "$CHECK_OK" = "1" ]; then
+        META_FILE="$META_FILE" python3 -c "
+import os,json,time
+p=os.environ['META_FILE']
+try:
+ d=json.load(open(p)); d['last_check']=int(time.time()); json.dump(d,open(p,'w'))
+except Exception: pass
+" 2>/dev/null || true
+      elif [ "$CHECK_OK" = "0" ]; then
+        ERR=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
 try:
  d=json.load(sys.stdin); print(d.get('error','blocked'))
 except Exception:
  print('blocked')" 2>/dev/null || echo blocked)
-      echo "TaskVeda AI access blocked: $ERR" >&2
-      echo "$SUPPORT" >&2
-      exit 1
+        echo "TaskVeda AI access blocked: $ERR" >&2
+        echo "$SUPPORT" >&2
+        exit 1
+      fi
+      # network/parse error: allow local record
     fi
   fi
 fi
@@ -200,7 +221,7 @@ raw=json.dumps(d).encode()
 key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
 open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
-json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp},open(os.environ['META_FILE'],'w'))
+json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp,'last_check':int(time.time())},open(os.environ['META_FILE'],'w'))
 " 2>/dev/null || true
     echo "TaskVeda AI activated on this device."
   else
@@ -275,7 +296,7 @@ raw=json.dumps(d).encode()
 key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
 open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
-json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp},open(os.environ['META_FILE'],'w'))
+json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp,'last_check':int(time.time())},open(os.environ['META_FILE'],'w'))
 " 2>/dev/null || true
     echo "TaskVeda AI activated on this device."
     echo "Your access is now active. Run: taskveda"
