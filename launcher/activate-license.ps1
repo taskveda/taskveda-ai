@@ -1,4 +1,5 @@
 $ErrorActionPreference = 'Stop'
+$Support = 'Mail support@taskveda.in or text +91 99663 67583'
 $Endpoint = 'https://script.google.com/macros/s/AKfycbzuerKk3gMOokWLqO1GorA3yM06jQTkU7owuoIO1qih7me-8dixvcD2JK_au695Sf_l3g/exec'
 $homeDir = $env:TASKVEDA_AI_HOME
 if (-not $homeDir) { $homeDir = Join-Path $env:USERPROFILE 'taskveda-ai' }
@@ -43,7 +44,7 @@ if (Test-Path $metaFile) {
         $r = Post-Json $payload
         if (-not $r.ok) {
           Write-Host "TaskVeda AI access blocked: $($r.error)"
-          Write-Host 'Contact TaskVeda support.'
+          Write-Host $Support
           exit 1
         }
       } catch {
@@ -64,7 +65,7 @@ if (-not $key) {
   $key = Read-Host 'Enter your TaskVeda AI license key'
   $key = $key.Trim()
 }
-if (-not $key) { Write-Host 'License key is required.'; exit 1 }
+if (-not $key) { Write-Host 'License key is required.'; Write-Host $Support; exit 1 }
 
 $hint = "$env:OS|$([Environment]::OSVersion.VersionString)|$env:COMPUTERNAME"
 $hint = $hint.Substring(0, [Math]::Min(120, $hint.Length))
@@ -78,17 +79,19 @@ try {
   $r = Send-Activate $name
 } catch {
   Write-Host 'Cannot reach the TaskVeda AI license server. Check your connection.'
+  Write-Host $Support
   exit 1
 }
 if ($r.error -eq 'needs_name') {
   $name = Read-Host 'Enter your name for this TaskVeda AI access'
   $name = $name.Trim()
-  if (-not $name) { Write-Host 'Name is required for this access.'; exit 1 }
+  if (-not $name) { Write-Host 'Name is required for this access.'; Write-Host $Support; exit 1 }
   try { $r = Send-Activate $name } catch { Write-Host 'Cannot reach the license server.'; exit 1 }
 }
 if (-not $r.ok) {
   Write-Host "Activation failed: $($r.error)"
   Write-Host 'This key may be invalid, revoked, or already used on another device.'
+  Write-Host $Support
   exit 1
 }
 
