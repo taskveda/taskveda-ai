@@ -22,6 +22,8 @@ if "%~1"=="version" goto :version
 if "%~1"=="--help" goto :help
 if "%~1"=="-h" goto :help
 if "%~1"=="help" goto :help
+if "%~1"=="license" goto :license
+if "%~1"=="activate" goto :license
 if "%~1"=="update" goto :update
 
 if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
@@ -67,6 +69,18 @@ exit /b %ERRORLEVEL%
 :mcp_path
 opencode %*
 exit /b %ERRORLEVEL%
+
+:license
+echo TaskVeda AI - license activation
+echo.
+if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\activate-license.ps1" force
+  if errorlevel 1 exit /b 1
+  echo Your access is now active. Run: taskveda
+  exit /b 0
+)
+echo License activation script not found. Re-run the TaskVeda AI installer. 1>&2
+exit /b 1
 
 :update
 shift

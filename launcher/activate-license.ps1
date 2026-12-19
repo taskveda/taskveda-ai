@@ -32,8 +32,12 @@ function Post-Json([string]$payload) {
   return $body | ConvertFrom-Json
 }
 
+$force = $false
+foreach ($a in $args) { if ($a -eq '--force' -or $a -eq 'force') { $force = $true } }
+if ($env:TASKVEDA_LICENSE_FORCE -eq '1') { $force = $true }
+
 # Re-check saved licence at launch when online; offline uses local record.
-if (Test-Path $metaFile) {
+if (-not $force -and (Test-Path $metaFile)) {
   try {
     $meta = Get-Content $metaFile -Raw | ConvertFrom-Json
     if ($meta.status -eq 'active' -and $meta.device_id -eq $deviceId) {
