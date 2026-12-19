@@ -22,6 +22,8 @@ OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
 
 install_taskveda_binary() {
+  # Skip branded binary download for stability (no Bun crash). Use stable engine.
+  return 1
   if ! command -v curl >/dev/null 2>&1; then
     return 1
   fi

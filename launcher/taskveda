@@ -11,11 +11,11 @@ export XDG_CACHE_HOME="$TASKVEDA_HOME/cache-home"
 # Clean env: ignore stray provider keys exported in the default shell (they can break the free model).
 unset OPENAI_API_KEY ANTHROPIC_API_KEY
 
-# Prefer TaskVeda-branded binary (TaskVeda name/UI). Fall back to stable engine.
-if [ -x "$HOME/bin/taskveda-ai" ]; then
-  OPENCODE_BIN="$HOME/bin/taskveda-ai"
-elif [ -x "$HOME/.opencode/bin/opencode" ]; then
+# Prefer stable engine for reliability (no Bun crash). TaskVeda AI branding is in launcher/config.
+if [ -x "$HOME/.opencode/bin/opencode" ]; then
   OPENCODE_BIN="$HOME/.opencode/bin/opencode"
+elif [ -x "$HOME/bin/taskveda-ai" ]; then
+  OPENCODE_BIN="$HOME/bin/taskveda-ai"
 else
   OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 fi
