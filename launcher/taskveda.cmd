@@ -122,13 +122,13 @@ echo Common commands:
 echo   taskveda                                   Start TaskVeda AI (interactive)
 echo   taskveda run "Build me a study notes app"  Build something in one line
 echo   taskveda update                            Refresh TaskVeda AI models
-echo   taskveda license                           Activate or upgrade your license key (/license key)
+echo   taskveda license                           Activate or upgrade your license key
 echo   taskveda mcp list                          List MCP servers
 echo   taskveda --version                         Show version
 echo.
 echo Inside TaskVeda AI:
 echo   /models   Switch free AI models
-echo   /license  Add or upgrade license key
+echo   /license key  Paste a new/upgrade license key
 echo   /connect  Add your own API key
 echo.
 exit /b 0
