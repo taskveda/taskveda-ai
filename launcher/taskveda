@@ -55,6 +55,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
   echo ""
   echo "Inside TaskVeda AI:"
   echo "  /models   Switch free AI models"
+  echo "  /license  Add or upgrade license key (new key)"
   echo "  /connect  Add your own API key"
   echo ""
   echo "Advanced engine options:"
