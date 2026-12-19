@@ -1,22 +1,22 @@
 [
   {
     "hash": "6ee84d30cdd458ef5476b63da65b0bb9722d518b197f3aea2be8d3c77a6dc9d8",
-    "expires": "2026-12-25",
+    "expires": "2026-12-26",
     "batch": "B1"
   },
   {
     "hash": "f72b92c68a3c93ae41766821eb9ac702d5b495773187c2c20e12af6f344feddb",
-    "expires": "2026-12-25",
+    "expires": "2026-12-26",
     "batch": "B2"
   },
   {
     "hash": "6c5fb17e07f57f89d9565d235575e7cceb4215a05d69ec610023f5292f62c513",
-    "expires": "2026-12-25",
+    "expires": "2026-12-26",
     "batch": "B3"
   },
   {
     "hash": "fd6676f83671ef06f36784e84ea83a616c87c4487659bc4e3fe0eeab3d7ffcba",
-    "expires": "2026-12-25",
+    "expires": "2026-12-26",
     "batch": "B4"
   }
 ]
