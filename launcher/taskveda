@@ -26,10 +26,14 @@ fi
 
 # Branded version
 if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ] || [ "${1:-}" = "version" ]; then
-  ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
-  ENGINE_VERSION=$(echo "$ENGINE_VERSION" | sed 's/opencode/TaskVeda AI Core/g; s/OpenCode/TaskVeda AI/g')
   echo "TaskVeda AI v$TASKVEDA_AI_VERSION"
-  echo "Core: $ENGINE_VERSION"
+  if [ -x "$HOME/bin/taskveda-ai" ]; then
+    echo "Core: TaskVeda AI branded runtime"
+  else
+    ENGINE_VERSION=$("$OPENCODE_BIN" --version 2>/dev/null || echo "unknown")
+    ENGINE_VERSION=$(echo "$ENGINE_VERSION" | sed 's/opencode/TaskVeda AI Core/g; s/OpenCode/TaskVeda AI/g; s/taskveda/TaskVeda AI Core/g')
+    echo "Core: $ENGINE_VERSION"
+  fi
   echo "Built by TaskVeda · Your Career. Our Mission."
   exit 0
 fi

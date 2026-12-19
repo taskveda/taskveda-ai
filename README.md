@@ -25,8 +25,8 @@ Built for the TaskVeda 45-day AI accelerator — so students can go from idea to
 ### macOS / Linux (Terminal)
 
 ```bash
-git clone https://github.com/taskveda/taskveda-ai.git
-cd taskveda-ai
+curl -fsSLO https://www.taskveda.in/downloads/taskveda-ai.zip
+unzip -oq taskveda-ai.zip -d taskveda-ai && cd taskveda-ai
 chmod +x install.sh launcher/taskveda
 ./install.sh
 ```
@@ -45,7 +45,8 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/taskveda/taskveda-ai.git
+Invoke-WebRequest https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile taskveda-ai.zip
+Expand-Archive taskveda-ai.zip -Force -DestinationPath taskveda-ai
 cd taskveda-ai
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -122,6 +123,8 @@ taskveda --version                         # check installed engine version
 │   └── taskveda.cmd           # Windows launcher
 ├── install.sh                 # macOS/Linux installer
 ├── install.ps1                # Windows installer
+├── admin/                     # License automation (owner)
+├── docs/                      # Social preview
 ├── NOTICE.md                  # Legal notices
 ├── LICENSE                    # Third-party license notices
 └── LICENSE-TASKVEDA.md        # TaskVeda license
