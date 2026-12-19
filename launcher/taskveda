@@ -2,7 +2,7 @@
 # TaskVeda AI launcher — isolated replica built on a proven MIT-licensed coding engine.
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
-TASKVEDA_AI_VERSION="0.1.1"
+TASKVEDA_AI_VERSION="0.1.2"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
