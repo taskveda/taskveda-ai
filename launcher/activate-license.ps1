@@ -21,7 +21,7 @@ function Post-Json([string]$payload) {
   $req.Method = 'POST'
   $req.ContentType = 'application/json'
   $req.ContentLength = $bytes.Length
-  $req.Timeout = 20000
+  $req.Timeout = 8000
   $stream = $req.GetRequestStream()
   $stream.Write($bytes, 0, $bytes.Length)
   $stream.Close()
@@ -36,23 +36,30 @@ $force = $false
 foreach ($a in $args) { if ($a -eq '--force' -or $a -eq 'force') { $force = $true } }
 if ($env:TASKVEDA_LICENSE_FORCE -eq '1') { $force = $true }
 
-# Re-check saved licence at launch when online; offline uses local record.
+# Re-check saved licence at most once per 24h. Fast timeout so low-end/slow networks do not hang.
 if (-not $force -and (Test-Path $metaFile)) {
   try {
     $meta = Get-Content $metaFile -Raw | ConvertFrom-Json
     if ($meta.status -eq 'active' -and $meta.device_id -eq $deviceId) {
       $exp = [string]$meta.expires_at
       if ($exp -and ([datetime]::Parse($exp) -lt [datetime]::UtcNow)) { throw 'expired' }
-      try {
-        $payload = '{"action":"check","key_hash":"' + $meta.key_hash + '","device_id":"' + $deviceId + '"}'
-        $r = Post-Json $payload
-        if (-not $r.ok) {
-          Write-Host "TaskVeda AI access blocked: $($r.error)"
-          Write-Host $Support
-          exit 1
+      $last = 0
+      try { $last = [int64]$meta.last_check } catch { $last = 0 }
+      $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+      if (($now - $last) -gt 86400) {
+        try {
+          $payload = '{"action":"check","key_hash":"' + $meta.key_hash + '","device_id":"' + $deviceId + '"}'
+          $r = Post-Json $payload
+          if (-not $r.ok) {
+            Write-Host "TaskVeda AI access blocked: $($r.error)"
+            Write-Host $Support
+            exit 1
+          }
+          $meta | Add-Member -NotePropertyName last_check -NotePropertyValue $now -Force
+          $meta | ConvertTo-Json -Compress | Set-Content $metaFile
+        } catch {
+          # offline/slow: allow the local record
         }
-      } catch {
-        # offline: allow the local record
       }
       exit 0
     }
@@ -104,6 +111,7 @@ $hash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLower()
 $meta = @{
   status = 'active'; device_id = $deviceId; key_hash = $hash
   role = [string]$r.role; name = [string]$name; expires_at = [string]$r.expires_at
+  last_check = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 }
 $meta | ConvertTo-Json -Compress | Set-Content $metaFile
 Write-Host 'TaskVeda AI activated on this device.'
