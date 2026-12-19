@@ -187,7 +187,12 @@ p={'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.env
 n=os.environ.get('LICENSE_NAME','')
 if n: p['name']=n
 print(json.dumps(p))" 2>/dev/null || true)
-    curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true
+    printf "Activating..." >&2
+    (while :; do printf "." >&2; sleep 0.3; done) & _SPIN=$!
+    _RESP=$(curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    kill $_SPIN 2>/dev/null; wait $_SPIN 2>/dev/null
+    printf " done\n" >&2
+    printf '%s' "$_RESP"
   }
   RESP=$(post_activate)
   ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
@@ -262,7 +267,12 @@ p={'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.env
 n=os.environ.get('LICENSE_NAME','')
 if n: p['name']=n
 print(json.dumps(p))" 2>/dev/null || true)
-    curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true
+    printf "Activating..." >&2
+    (while :; do printf "." >&2; sleep 0.3; done) & _SPIN=$!
+    _RESP=$(curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    kill $_SPIN 2>/dev/null; wait $_SPIN 2>/dev/null
+    printf " done\n" >&2
+    printf '%s' "$_RESP"
   }
   RESP=$(post_activate)
   ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json

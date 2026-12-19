@@ -84,11 +84,15 @@ $name = $env:TASKVEDA_LICENSE_NAME
 function Send-Activate([string]$who) {
   $p = @{ action = 'activate'; key = $key; device_id = $deviceId; machine_hint = $hint }
   if ($who) { $p['name'] = $who }
-  return Post-Json ($p | ConvertTo-Json -Compress)
+  Write-Host -NoNewline 'Activating...'
+  $result = Post-Json ($p | ConvertTo-Json -Compress)
+  Write-Host ' done'
+  return $result
 }
 try {
   $r = Send-Activate $name
 } catch {
+  Write-Host ' failed'
   Write-Host 'Cannot reach the TaskVeda AI license server. Check your connection.'
   Write-Host $Support
   exit 1
