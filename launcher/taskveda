@@ -11,10 +11,11 @@ export XDG_CACHE_HOME="$TASKVEDA_HOME/cache-home"
 # Clean env: ignore stray provider keys exported in the default shell (they can break the free model).
 unset OPENAI_API_KEY ANTHROPIC_API_KEY
 
-if [ -x "$HOME/bin/taskveda-ai" ]; then
-  OPENCODE_BIN="$HOME/bin/taskveda-ai"
-elif [ -x "$HOME/.opencode/bin/opencode" ]; then
+# Prefer stable OpenCode engine for reliability (branded binary may crash on some machines).
+if [ -x "$HOME/.opencode/bin/opencode" ]; then
   OPENCODE_BIN="$HOME/.opencode/bin/opencode"
+elif [ -x "$HOME/bin/taskveda-ai" ]; then
+  OPENCODE_BIN="$HOME/bin/taskveda-ai"
 else
   OPENCODE_BIN="$(command -v opencode 2>/dev/null || true)"
 fi
@@ -327,13 +328,11 @@ except Exception:
 fi
 
 # Manual update: taskveda update
-# If the TaskVeda-branded binary is installed, never run "upgrade" on it — that replaces
-# the TaskVeda UI with the stock engine. Models refresh live from the catalog instead.
 if [ "${1:-}" = "update" ]; then
   shift
-  if [ -x "$HOME/bin/taskveda-ai" ]; then
-    echo "TaskVeda AI is pinned to your TaskVeda-branded build."
-    echo "Free models refresh automatically — reopen TaskVeda AI and check /models."
+  if [ -x "$HOME/.opencode/bin/opencode" ]; then
+    "$HOME/.opencode/bin/opencode" upgrade "$@" >/dev/null 2>&1 || true
+    echo "TaskVeda AI updated. Reopen taskveda to use the latest models."
     exit 0
   fi
   exec "$OPENCODE_BIN" upgrade "$@"
@@ -344,7 +343,7 @@ fi
 # Also auto-heals the default model if the configured one disappears from the catalog.
 # Opt out anytime: TASKVEDA_NO_AUTOUPDATE=1 taskveda
 BRANDED=0
-if [ -x "$HOME/bin/taskveda-ai" ]; then BRANDED=1; fi
+if [ "$OPENCODE_BIN" = "$HOME/bin/taskveda-ai" ]; then BRANDED=1; fi
 if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
   STAMP="$TASKVEDA_HOME/.last-auto-update"
   mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
