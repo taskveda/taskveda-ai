@@ -147,6 +147,10 @@ The installer will:
 3. Install the `taskveda` launcher to `~/bin` and `~/.local/bin` (macOS/Linux) or `%USERPROFILE%\.local\bin` (Windows)
 4. Back up any existing TaskVeda config to `opencode.jsonc.bak` before refreshing
 
+## Need help?
+
+Mail **support@taskveda.in** or text **+91 99663 67583**.
+
 ## Troubleshooting
 
 | Problem | Fix |
