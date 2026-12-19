@@ -68,15 +68,23 @@ if (-not $key) { Write-Host 'License key is required.'; exit 1 }
 
 $hint = "$env:OS|$([Environment]::OSVersion.VersionString)|$env:COMPUTERNAME"
 $hint = $hint.Substring(0, [Math]::Min(120, $hint.Length))
-$payload = @{
-  action = 'activate'; key = $key; device_id = $deviceId; machine_hint = $hint
-} | ConvertTo-Json -Compress
-
+$name = $env:TASKVEDA_LICENSE_NAME
+function Send-Activate([string]$who) {
+  $p = @{ action = 'activate'; key = $key; device_id = $deviceId; machine_hint = $hint }
+  if ($who) { $p['name'] = $who }
+  return Post-Json ($p | ConvertTo-Json -Compress)
+}
 try {
-  $r = Post-Json $payload
+  $r = Send-Activate $name
 } catch {
   Write-Host 'Cannot reach the TaskVeda AI license server. Check your connection.'
   exit 1
+}
+if ($r.error -eq 'needs_name') {
+  $name = Read-Host 'Enter your name for this TaskVeda AI access'
+  $name = $name.Trim()
+  if (-not $name) { Write-Host 'Name is required for this access.'; exit 1 }
+  try { $r = Send-Activate $name } catch { Write-Host 'Cannot reach the license server.'; exit 1 }
 }
 if (-not $r.ok) {
   Write-Host "Activation failed: $($r.error)"
@@ -88,7 +96,7 @@ $hashBytes = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding
 $hash = [BitConverter]::ToString($hashBytes).Replace('-', '').ToLower()
 $meta = @{
   status = 'active'; device_id = $deviceId; key_hash = $hash
-  role = [string]$r.role; expires_at = [string]$r.expires_at
+  role = [string]$r.role; name = [string]$name; expires_at = [string]$r.expires_at
 }
 $meta | ConvertTo-Json -Compress | Set-Content $metaFile
 Write-Host 'TaskVeda AI activated on this device.'
