@@ -59,186 +59,133 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
   exit 0
 fi
 
-# License gate (for paid/private batches). Off by default.
-# Enable by setting TASKVEDA_LICENSE_REQUIRED=1 or shipping a license.required file.
-LICENSE_REQUIRED="${TASKVEDA_LICENSE_REQUIRED:-0}"
-if [ -f "$TASKVEDA_HOME/license.required" ]; then LICENSE_REQUIRED=1; fi
+# License gate — server-checked keys. The endpoint is public (useless without a key).
+# No key, hash, or trial data ships in this repo or the public ZIP.
+LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-https://script.google.com/macros/s/AKfycbzuerKk3gMOokWLqO1GorA3yM06jQTkU7owuoIO1qih7me-8dixvcD2JK_au695Sf_l3g/exec}"
+if [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
+  LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint" 2>/dev/null || true)
+fi
 LICENSE_FILE="$TASKVEDA_HOME/license.json"
+META_FILE="$TASKVEDA_HOME/license.meta"
 LICENSE_KEY_FILE="$TASKVEDA_HOME/license.key"
-LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-}"
-if [ -z "$LICENSE_ENDPOINT" ] && [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
-  LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint")
+
+mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
+DEVICE_ID=""
+if [ -f "$TASKVEDA_HOME/device.id" ]; then
+  DEVICE_ID=$(cat "$TASKVEDA_HOME/device.id" 2>/dev/null || true)
 fi
-LICENSE_HASHES_FILE="$TASKVEDA_HOME/license-hashes.txt"
-LICENSE_TRIALS_FILE="$TASKVEDA_HOME/license-trials.json"
-LOCAL_LICENSE_MODE=0
-if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ] && [ -f "$LICENSE_HASHES_FILE" ]; then
-  LOCAL_LICENSE_MODE=1
-fi
-if [ "$LICENSE_REQUIRED" = "1" ] && [ -z "$LICENSE_ENDPOINT" ] && [ "$LOCAL_LICENSE_MODE" != "1" ]; then
-  # License required but no server and no local hash list — don't block users.
-  LICENSE_REQUIRED=0
+if [ -z "$DEVICE_ID" ]; then
+  DEVICE_ID=$( (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())') | tr -d '\n' )
+  printf '%s' "$DEVICE_ID" > "$TASKVEDA_HOME/device.id" 2>/dev/null || true
 fi
 
-if [ "$LICENSE_REQUIRED" = "1" ]; then
-  mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
-  DEVICE_ID=""
-  if [ -f "$TASKVEDA_HOME/device.id" ]; then
-    DEVICE_ID=$(cat "$TASKVEDA_HOME/device.id" 2>/dev/null || true)
-  fi
-  if [ -z "$DEVICE_ID" ]; then
-    DEVICE_ID=$( (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())') | tr -d '\n' )
-    printf '%s' "$DEVICE_ID" > "$TASKVEDA_HOME/device.id" 2>/dev/null || true
-  fi
-  ACTIVATED=0
-  EXPIRED=0
-  if [ -f "$LICENSE_FILE" ]; then
-    ACTIVATED=$(DEVICE_ID="$DEVICE_ID" LICENSE_FILE="$LICENSE_FILE" python3 -c "
-import json,os,hashlib,base64,time
-p=os.environ['LICENSE_FILE']
-did=os.environ.get('DEVICE_ID','')
-raw=open(p,'rb').read()
+ACTIVATED=0
+KEY_HASH=""
+ROLE=""
+EXPIRES=""
+if [ -f "$META_FILE" ]; then
+  META=$(META_FILE="$META_FILE" python3 -c "
+import json,os,sys,datetime
 try:
-    d=json.loads(raw.decode())
-except Exception:
-    try:
-        data=base64.b64decode(raw)
-        key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
-        out=bytes(b ^ key[i % len(key)] for i,b in enumerate(data))
-        d=json.loads(out.decode())
-    except Exception:
-        d={}
-ok = d.get('status')=='active' and d.get('device_id')
-exp = d.get('expires','')
-if ok and exp:
-    try:
-        import datetime
-        if datetime.date.today() > datetime.date.fromisoformat(exp):
-            print('expired'); raise SystemExit
-    except SystemExit:
-        raise
-    except Exception:
-        pass
-print('1' if ok else '0')
-" 2>/dev/null || echo 0)
-    if [ "$ACTIVATED" = "expired" ]; then
-      EXPIRED=1
-      ACTIVATED=0
-    fi
+ d=json.load(open(os.environ['META_FILE']))
+ did=d.get('device_id',''); exp=d.get('expires_at','')
+ ok = did and d.get('status')=='active'
+ if ok and exp:
+  try:
+   if datetime.date.today() > datetime.date.fromisoformat(exp[:10]): ok=False
+  except Exception: pass
+ if ok:
+  print(d.get('key_hash','')+'\t'+d.get('role','')+'\t'+exp)
+except Exception: pass
+" 2>/dev/null || true)
+  if [ -n "$META" ]; then
+    KEY_HASH=$(printf '%s' "$META" | cut -f1)
+    ROLE=$(printf '%s' "$META" | cut -f2)
+    EXPIRES=$(printf '%s' "$META" | cut -f3)
+    ACTIVATED=1
+  else
+    rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
   fi
-  if [ "$EXPIRED" = "1" ]; then
-    echo "Your TaskVeda AI trial access has expired." >&2
-    echo "Contact TaskVeda to continue with the 45-day program." >&2
-    # allow re-activation with a new key
-    rm -f "$LICENSE_FILE" 2>/dev/null || true
-  fi
-  if [ "$ACTIVATED" != "1" ]; then
-    LICENSE_KEY="${TASKVEDA_LICENSE_KEY:-}"
-    if [ -z "$LICENSE_KEY" ] && [ -f "$LICENSE_KEY_FILE" ]; then
-      LICENSE_KEY=$(tr -d '\r\n' < "$LICENSE_KEY_FILE")
-    fi
-    if [ -z "$LICENSE_KEY" ]; then
-      echo "TaskVeda AI (paid batch) — activation required." >&2
-      printf "Enter your TaskVeda AI license key: " >&2
-      read -r LICENSE_KEY
-    fi
-    if [ -z "$LICENSE_KEY" ]; then
-      echo "License key is required." >&2
-      exit 1
-    fi
-    if [ "$LOCAL_LICENSE_MODE" = "1" ]; then
-      RESULT=$(LICENSE_KEY="$LICENSE_KEY" LICENSE_HASHES_FILE="$LICENSE_HASHES_FILE" LICENSE_TRIALS_FILE="$LICENSE_TRIALS_FILE" python3 -c "
-import os,hashlib,json
-k=os.environ.get('LICENSE_KEY','').strip()
-h=hashlib.sha256(k.encode()).hexdigest()
-hashes=set(line.strip() for line in open(os.environ['LICENSE_HASHES_FILE']) if line.strip())
-if h in hashes:
-    print('ok')
-    raise SystemExit
-p=os.environ.get('LICENSE_TRIALS_FILE','')
-if p and os.path.exists(p):
-    try:
-        trials=json.load(open(p))
-    except Exception:
-        trials=[]
-    for t in trials:
-        if t.get('hash')==h:
-            print('ok:'+t.get('expires',''))
-            raise SystemExit
-print('no')
-" 2>/dev/null || echo no)
-      OK=$(echo "$RESULT" | cut -d: -f1)
-      EXPIRES=$(echo "$RESULT" | cut -s -d: -f2)
-      if [ "$OK" = "ok" ]; then
-        if [ -n "$EXPIRES" ]; then
-          EXPIRED_NOW=$(EXPIRES="$EXPIRES" python3 -c "import os,datetime; e=os.environ.get('EXPIRES',''); print('1' if e and datetime.date.today()>datetime.date.fromisoformat(e) else '0')" 2>/dev/null || echo 0)
-          if [ "$EXPIRED_NOW" = "1" ]; then
-            echo "Activation failed: trial_expired" >&2
-            echo "This trial key has expired. Contact TaskVeda for the 45-day program." >&2
-            exit 1
-          fi
-        fi
-        DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" EXPIRES="$EXPIRES" python3 -c "
-import os,time,hashlib,base64,json
-k=os.environ.get('LICENSE_KEY','').strip()
-did=os.environ.get('DEVICE_ID','')
-exp=os.environ.get('EXPIRES','')
-d={'status':'active','device_id':did,'key_hash':hashlib.sha256(k.encode()).hexdigest(),'activated_at':int(time.time())}
-if exp: d['expires']=exp
-raw=json.dumps(d).encode()
-key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
-enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
-open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
-" 2>/dev/null || true
-        echo "TaskVeda AI activated on this device."
-      else
-        echo "Activation failed: invalid_key" >&2
-        echo "This license key is invalid. Contact TaskVeda." >&2
-        exit 1
-      fi
-    elif [ -z "$LICENSE_ENDPOINT" ]; then
-      echo "TaskVeda AI license server not configured yet. Skipping activation for now." >&2
-      LICENSE_KEY=""
-      ACTIVATED=1
-    else
-    MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
-    # Apps Script Web Apps answer POST with a 302 to an /echo URL; -L + -d (no -X) follows it as GET.
-    JSON_PAYLOAD=$(LICENSE_KEY="$LICENSE_KEY" DEVICE_ID="$DEVICE_ID" MACHINE_HINT="$MACHINE_HINT" python3 -c "
+fi
+
+# Re-check with the server at launch when online. If offline, the local record still applies.
+if [ "$ACTIVATED" = "1" ] && [ -n "$LICENSE_ENDPOINT" ] && [ -n "$KEY_HASH" ]; then
+  CHECK_PAYLOAD=$(KEY_HASH="$KEY_HASH" DEVICE_ID="$DEVICE_ID" python3 -c "
 import json,os
-print(json.dumps({'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.environ.get('DEVICE_ID',''),'machine_hint':os.environ.get('MACHINE_HINT','')}))" 2>/dev/null || true)
-    RESP=$(curl -fsSL --max-time 20 -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
-    OK=$(printf '%s' "$RESP" | python3 -c "import sys,json; 
+print(json.dumps({'action':'check','key_hash':os.environ.get('KEY_HASH',''),'device_id':os.environ.get('DEVICE_ID','')}))" 2>/dev/null || true)
+  CHECK_RESP=$(curl -fsSL --max-time 12 -H 'Content-Type: application/json' -d "$CHECK_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+  if [ -n "$CHECK_RESP" ]; then
+    CHECK_OK=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
 try:
  d=json.load(sys.stdin); print('1' if d.get('ok') else '0')
 except Exception:
  print('0')" 2>/dev/null || echo 0)
-    if [ "$OK" = "1" ]; then
-      printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" python3 -c "
+    if [ "$CHECK_OK" != "1" ]; then
+      ERR=$(printf '%s' "$CHECK_RESP" | python3 -c "import sys,json
+try:
+ d=json.load(sys.stdin); print(d.get('error','blocked'))
+except Exception:
+ print('blocked')" 2>/dev/null || echo blocked)
+      echo "TaskVeda AI access blocked: $ERR" >&2
+      echo "Contact TaskVeda support." >&2
+      exit 1
+    fi
+  fi
+fi
+
+if [ "$ACTIVATED" != "1" ]; then
+  LICENSE_KEY="${TASKVEDA_LICENSE_KEY:-}"
+  if [ -z "$LICENSE_KEY" ] && [ -f "$LICENSE_KEY_FILE" ]; then
+    LICENSE_KEY=$(tr -d '\r\n' < "$LICENSE_KEY_FILE" 2>/dev/null || true)
+  fi
+  if [ -z "$LICENSE_KEY" ]; then
+    echo "TaskVeda AI — activation required." >&2
+    printf "Enter your TaskVeda AI license key: " >&2
+    read -r LICENSE_KEY
+  fi
+  if [ -z "$LICENSE_KEY" ]; then
+    echo "License key is required." >&2
+    exit 1
+  fi
+  if [ -z "$LICENSE_ENDPOINT" ]; then
+    echo "TaskVeda AI license server not configured." >&2
+    exit 1
+  fi
+  MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
+  JSON_PAYLOAD=$(LICENSE_KEY="$LICENSE_KEY" DEVICE_ID="$DEVICE_ID" MACHINE_HINT="$MACHINE_HINT" python3 -c "
+import json,os
+print(json.dumps({'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.environ.get('DEVICE_ID',''),'machine_hint':os.environ.get('MACHINE_HINT','')}))" 2>/dev/null || true)
+  RESP=$(curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+  OK=$(printf '%s' "$RESP" | python3 -c "import sys,json
+try:
+ d=json.load(sys.stdin); print('1' if d.get('ok') else '0')
+except Exception:
+ print('0')" 2>/dev/null || echo 0)
+  if [ "$OK" = "1" ]; then
+    printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$LICENSE_KEY" LICENSE_FILE="$LICENSE_FILE" META_FILE="$META_FILE" python3 -c "
 import sys,json,os,time,hashlib,base64
 d=json.load(sys.stdin)
-k=os.environ.get('LICENSE_KEY','')
 did=os.environ.get('DEVICE_ID','')
+exp=d.get('expires_at','')
 d['device_id']=did
-d['key_hash']=hashlib.sha256(k.encode()).hexdigest()
+d['key_hash']=hashlib.sha256(os.environ.get('LICENSE_KEY','').strip().encode()).hexdigest()
 d['activated_at']=int(time.time())
-d.pop('key',None)
 raw=json.dumps(d).encode()
 key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
 open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
+json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'expires_at':exp},open(os.environ['META_FILE'],'w'))
 " 2>/dev/null || true
-      echo "TaskVeda AI activated on this device."
-    else
-      ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
+    echo "TaskVeda AI activated on this device."
+  else
+    ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
 try:
  d=json.load(sys.stdin); print(d.get('error','activation_failed'))
 except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
-      echo "Activation failed: $ERR" >&2
-      echo "This license may be invalid, revoked, or already used on another device. Contact TaskVeda." >&2
-      exit 1
-    fi
-    fi
+    echo "Activation failed: $ERR" >&2
+    echo "This key may be invalid, revoked, or already used on another device." >&2
+    exit 1
   fi
 fi
 
