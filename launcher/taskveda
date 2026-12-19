@@ -62,7 +62,7 @@ fi
 
 # License gate — server-checked keys. The endpoint is public (useless without a key).
 # No key, hash, or trial data ships in this repo or the public ZIP.
-LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-https://script.google.com/macros/s/AKfycbzuerKk3gMOokWLqO1GorA3yM06jQTkU7owuoIO1qih7me-8dixvcD2JK_au695Sf_l3g/exec}"
+LICENSE_ENDPOINT="${TASKVEDA_LICENSE_ENDPOINT:-https://script.google.com/macros/s/AKfycbzPRkVv1zJ3x2iUfxojNP_wRNhjbtq6w1XzjrQuDesDdZBZXk7OjEcRV5-kqZboApo57g/exec}"
 if [ -f "$TASKVEDA_HOME/license.endpoint" ]; then
   LICENSE_ENDPOINT=$(tr -d '\r\n' < "$TASKVEDA_HOME/license.endpoint" 2>/dev/null || true)
 fi
