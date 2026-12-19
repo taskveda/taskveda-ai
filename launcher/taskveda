@@ -48,6 +48,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
   echo "  taskveda                                   Start TaskVeda AI (interactive)"
   echo "  taskveda run \"Build me a study notes app\"  Build something in one line"
   echo "  taskveda update                            Update TaskVeda AI engine/models"
+  echo "  taskveda license                           Activate or upgrade your license key"
   echo "  taskveda mcp list                          List MCP servers"
   echo "  taskveda --version                         Show version"
   echo ""
@@ -202,6 +203,83 @@ open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
 json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp},open(os.environ['META_FILE'],'w'))
 " 2>/dev/null || true
     echo "TaskVeda AI activated on this device."
+  else
+    ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
+try:
+ d=json.load(sys.stdin); print(d.get('error','activation_failed'))
+except Exception:
+ print('activation_failed')" 2>/dev/null || echo activation_failed)
+    echo "Activation failed: $ERR" >&2
+    echo "This key may be invalid, revoked, or already used on another device." >&2
+    echo "$SUPPORT" >&2
+    exit 1
+  fi
+fi
+
+# License management: taskveda license / taskveda activate
+if [ "${1:-}" = "license" ] || [ "${1:-}" = "activate" ]; then
+  shift
+  echo "TaskVeda AI — license activation"
+  echo ""
+  printf "Enter your TaskVeda AI license key: "
+  read -r NEW_KEY
+  NEW_KEY=$(printf '%s' "$NEW_KEY" | tr -d '\r\n')
+  if [ -z "$NEW_KEY" ]; then
+    echo "License key is required." >&2
+    echo "$SUPPORT" >&2
+    exit 1
+  fi
+  LICENSE_NAME="${TASKVEDA_LICENSE_NAME:-}"
+  # Ask for name up front for mentor/paid; server will confirm if needed.
+  MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
+  post_activate() {
+    JSON_PAYLOAD=$(LICENSE_KEY="$NEW_KEY" DEVICE_ID="$DEVICE_ID" MACHINE_HINT="$MACHINE_HINT" LICENSE_NAME="$LICENSE_NAME" python3 -c "
+import json,os
+p={'action':'activate','key':os.environ.get('LICENSE_KEY',''),'device_id':os.environ.get('DEVICE_ID',''),'machine_hint':os.environ.get('MACHINE_HINT','')}
+n=os.environ.get('LICENSE_NAME','')
+if n: p['name']=n
+print(json.dumps(p))" 2>/dev/null || true)
+    curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true
+  }
+  RESP=$(post_activate)
+  ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
+try:
+ d=json.load(sys.stdin); print('' if d.get('ok') else str(d.get('error','')))
+except Exception:
+ print('activation_failed')" 2>/dev/null || echo activation_failed)
+  if [ "$ERR" = "needs_name" ]; then
+    printf "Enter your name for this TaskVeda AI access: "
+    read -r LICENSE_NAME
+    if [ -z "$LICENSE_NAME" ]; then
+      echo "Name is required for this access." >&2
+      echo "$SUPPORT" >&2
+      exit 1
+    fi
+    RESP=$(post_activate)
+  fi
+  OK=$(printf '%s' "$RESP" | python3 -c "import sys,json
+try:
+ d=json.load(sys.stdin); print('1' if d.get('ok') else '0')
+except Exception:
+ print('0')" 2>/dev/null || echo 0)
+  if [ "$OK" = "1" ]; then
+    printf '%s' "$RESP" | DEVICE_ID="$DEVICE_ID" LICENSE_KEY="$NEW_KEY" LICENSE_FILE="$LICENSE_FILE" META_FILE="$META_FILE" python3 -c "
+import sys,json,os,time,hashlib,base64
+d=json.load(sys.stdin)
+did=os.environ.get('DEVICE_ID','')
+exp=d.get('expires_at','')
+d['device_id']=did
+d['key_hash']=hashlib.sha256(os.environ.get('LICENSE_KEY','').strip().encode()).hexdigest()
+d['activated_at']=int(time.time())
+raw=json.dumps(d).encode()
+key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
+enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
+open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
+json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp},open(os.environ['META_FILE'],'w'))
+" 2>/dev/null || true
+    echo "TaskVeda AI activated on this device."
+    echo "Your access is now active. Run: taskveda"
+    exit 0
   else
     ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
 try:
