@@ -29,7 +29,7 @@ function doPost(e) {
     const licRows = lic.getDataRange().getValues();
     let licRow = null;
     for (let i = 1; i < licRows.length; i++) {
-      if (String(licRows[i][0]).trim() === key) { licRow = { row: i + 1, status: String(licRows[i][3]).trim().toLowerCase(), max: Number(licRows[i][4] || 1) }; break; }
+      if (String(licRows[i][0]).trim() === key) { licRow = { row: i + 1, status: String(licRows[i][4]).trim().toLowerCase(), max: Number(licRows[i][5] || 1) }; break; }
     }
     if (!licRow) return json_({ ok: false, error: 'invalid_key' });
     if (licRow.status !== 'active') return json_({ ok: false, error: 'revoked' });

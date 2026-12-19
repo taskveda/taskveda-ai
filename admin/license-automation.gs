@@ -43,10 +43,12 @@ function lower_(v) { return norm_(v).toLowerCase(); }
 
 function makeKey_() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = Utilities.generateCryptoRandomValues ? Utilities.generateCryptoRandomValues(16) : null;
   let out = 'TVAI-2026-';
   for (let i = 0; i < 16; i++) {
     if (i > 0 && i % 4 === 0) out += '-';
-    out += chars.charAt(Math.floor(Math.random() * chars.length));
+    const v = bytes ? bytes[i] : Math.floor(Math.random() * 256);
+    out += chars.charAt(v % chars.length);
   }
   return out;
 }
@@ -172,6 +174,7 @@ function activate_(body) {
 }
 
 function resend_(body) {
+  if (norm_(body.secret) !== ADMIN_SECRET) return json_({ ok: false, error: 'unauthorized' });
   const email = lower_(body.email);
   const orderId = norm_(body.order_id);
   if (!email || !orderId) return json_({ ok: false, error: 'missing_email_or_order_id' });
