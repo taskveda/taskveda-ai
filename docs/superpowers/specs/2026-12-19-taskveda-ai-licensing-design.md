@@ -85,8 +85,18 @@ Keys are generated locally with a CSPRNG, stored in a private local file outside
 
 A technical user can patch a local script and keep using an already-activated copy offline. Server checks stop sharing, new activations, and revocation — but local patching cannot be prevented in a distributed binary. Mitigations: keep repo/ZIP key-free, device-bind, revoke, and (later) ship a signed/compiled build.
 
+## Settled decisions (from builder check)
+
+- **Expiry:** paid = forever; mentor = until owner revokes; trial = 7 days from first activation; owner = forever, non-revocable. No fixed expiry for paid/mentor.
+- **Device binding:** random per-install `device.id`, bound server-side at first redemption. Sharing the key fails on a second device (one-time redemption). Copying an already-activated folder is an accepted limitation — it cannot be prevented in a distributed script; server revocation still applies at next check.
+- **Cutover:** clean break. Remove legacy offline hash/trial files from repo and installers; issue new keys only. Old downloaded copies cannot be recalled but will lose the server path.
+- **`action=check`:** launcher stores only `key_hash` + `role` + `expiry` + `device_id` in the encrypted local record and POSTs `{key_hash, device_id}`. Plaintext key is never written to disk.
+- **`ADMIN_SECRET`:** owner-only (add/revoke/issue actions). Never sent by the launcher, never in repo/ZIP.
+- **Offline/re-check:** enforce local `expiry` even offline; re-check at every online launch; default online re-check interval 24h, returned by the endpoint so the owner can change it in the Sheet without a rebuild.
+- **Re-activation:** same-device re-activation is idempotent (recovers a lost `license.json` while `device.id` persists). To switch keys (trial→paid), delete `license.json` and enter the new key.
+
 ## Left to the builder
 
 - Exact Apps Script implementation, Sheet tab layout, retry/timeout behaviour, and the encryption format for `license.json`.
-- Choice of how the endpoint URL reaches students (baked in launcher vs private email config) — default: baked in launcher, keys emailed privately.
-- Local file location for the private key list (default: `~/taskveda-ai-private/` outside any repo).
+- Endpoint URL delivery: baked into the launcher (harmless without a key); keys emailed privately.
+- Private key list location: `~/taskveda-ai-private/` outside any repo.
