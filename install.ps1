@@ -25,18 +25,24 @@ New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "bin") | Out-
 $taskvedaExe = Join-Path $runtimeDir "taskveda-ai.exe"
 Write-Host "⬇️  Downloading TaskVeda AI (this may take a minute)..."
 try {
-    $prev = $ProgressPreference; $ProgressPreference = 'Continue'
     $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
     $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
-    Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($curl) {
+        & $curl.Source -fL --progress-bar -o $zipPath $url
+        if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
+    } else {
+        $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+        $ProgressPreference = $prev
+    }
     Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
     Copy-Item $taskvedaExe (Join-Path $TaskVedaHome "bin\taskveda-ai.exe") -Force
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
     Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-node" -NoNewline
-    $ProgressPreference = $prev
     Write-Host "✅ TaskVeda AI runtime ready."
 } catch {
-    $ProgressPreference = $prev
+    try { $ProgressPreference = $prev } catch {}
     Write-Host "❌ Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
     throw
 }
