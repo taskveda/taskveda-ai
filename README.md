@@ -13,11 +13,12 @@ Built for the TaskVeda 45-day AI accelerator — so students can go from idea to
 
 ## What you get
 
-- **Free to start** — default model is `opencode/deepseek-v4.1-flash-free` (no API key needed).
+- **TaskVeda license access** — activate once with your TaskVeda AI key, then use TaskVeda AI on your device.
+- **Free models to start** — default model is `opencode/iceman-free` (switch anytime with `/models`).
 - **10+ free models** — switch anytime with `/models` inside TaskVeda AI.
 - **One-command setup** — install, open a new terminal, run `taskveda`.
 - **Isolated & safe** — its own config/data/cache under `~/taskveda-ai/`; your other setups are never touched.
-- **Works with your own keys** — add any provider key via `/connect` when you want.
+- **Works with your own keys** — add any provider key via `/connect` when you want (your key = your own limit).
 - **Real sample project included** — a working Study Notes App you can open instantly.
 
 ## Run it in 2 minutes
@@ -34,7 +35,7 @@ chmod +x install.sh launcher/taskveda
 Then **open a NEW terminal window** (so your PATH updates) and run:
 
 ```bash
-taskveda                                      # interactive coding agent (TUI)
+taskveda                                      # start TaskVeda AI (it will ask for your license key)
 taskveda run "Build me a study notes app"     # build something in one line
 ```
 
@@ -45,16 +46,15 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 ### Windows (PowerShell)
 
 ```powershell
-Invoke-WebRequest https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile taskveda-ai.zip
-Expand-Archive taskveda-ai.zip -Force -DestinationPath taskveda-ai
-cd taskveda-ai
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+irm https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile $env:TEMP\taskveda-ai.zip
+Expand-Archive $env:TEMP\taskveda-ai.zip -DestinationPath $env:TEMP\taskveda-ai -Force
+powershell -ExecutionPolicy Bypass -File $env:TEMP\taskveda-ai\install.ps1
 ```
 
 Then **open a NEW PowerShell window** and run:
 
 ```powershell
-taskveda                                      # interactive coding agent (TUI)
+taskveda                                      # start TaskVeda AI (it will ask for your license key)
 taskveda run "Build me a study notes app"     # build something in one line
 ```
 
@@ -62,10 +62,11 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 
 ## First run
 
-- **Default model:** `opencode/deepseek-v4.1-flash-free` — free, no API key needed to start.
-- **Switch models:** type `/models` inside TaskVeda AI to pick from other free models (e.g. MiMo, Nemotron, Flint, Tidepool and more as the catalog updates).
-- **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key whenever you want.
-- **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache (see below). Your other setups are never touched, and stray API keys exported in your shell are ignored so the free default works reliably.
+- **Activate:** run `taskveda` and enter your TaskVeda AI license key when asked (mentor/paid keys will also ask for your name).
+- **Default model:** `opencode/iceman-free` (switch anytime with `/models`).
+- **Switch models:** type `/models` inside TaskVeda AI to pick from other free models.
+- **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key (your key = your own limit).
+- **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache under `~/taskveda-ai/`. Your other setups are never touched.
 
 ## Auto-updates & new free models
 
@@ -104,6 +105,7 @@ That’s the TaskVeda flow: one prompt, a working project, then improve it with 
 ```bash
 taskveda                                   # start interactive TUI
 taskveda run "Build me a portfolio site"   # one-shot build
+taskveda license                           # activate or change license key
 taskveda update                            # refresh the engine
 taskveda mcp list                          # list MCP servers
 taskveda --version                         # check installed engine version
