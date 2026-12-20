@@ -21,7 +21,8 @@ function Post-Json([string]$payload) {
   $req.Method = 'POST'
   $req.ContentType = 'application/json'
   $req.ContentLength = $bytes.Length
-  $req.Timeout = 8000
+  $req.Timeout = 30000
+  $req.ReadWriteTimeout = 30000
   $stream = $req.GetRequestStream()
   $stream.Write($bytes, 0, $bytes.Length)
   $stream.Close()
@@ -92,10 +93,15 @@ function Send-Activate([string]$who) {
 try {
   $r = Send-Activate $name
 } catch {
-  Write-Host ' failed'
-  Write-Host 'Cannot reach the TaskVeda AI license server. Check your connection.'
-  Write-Host $Support
-  exit 1
+  # one retry for cold-start / slow networks
+  try {
+    $r = Send-Activate $name
+  } catch {
+    Write-Host ' failed'
+    Write-Host 'Cannot reach the TaskVeda AI license server. Check your internet, then run: taskveda license'
+    Write-Host $Support
+    exit 1
+  }
 }
 if ($r.error -eq 'needs_name') {
   $name = Read-Host 'Enter your name for this TaskVeda AI access'

@@ -2,7 +2,7 @@
 # TaskVeda AI launcher — isolated replica built on a proven MIT-licensed coding engine.
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
-TASKVEDA_AI_VERSION="0.1.6"
+TASKVEDA_AI_VERSION="0.1.7"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
@@ -190,17 +190,27 @@ if n: p['name']=n
 print(json.dumps(p))" 2>/dev/null || true)
     printf "Activating..." >&2
     (while :; do printf "." >&2; sleep 0.3; done) & _SPIN=$!
-    _RESP=$(curl -fsSL --max-time 20 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    _RESP=$(curl -fsSL --max-time 30 --connect-timeout 10 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    if [ -z "$_RESP" ]; then
+      # one retry for cold-start / slow networks
+      _RESP=$(curl -fsSL --max-time 30 --connect-timeout 10 -H 'Content-Type: application/json' -d "$JSON_PAYLOAD" "$LICENSE_ENDPOINT" 2>/dev/null || true)
+    fi
     kill $_SPIN 2>/dev/null; wait $_SPIN 2>/dev/null
     printf " done\n" >&2
     printf '%s' "$_RESP"
   }
   RESP=$(post_activate)
+  if [ -z "$RESP" ]; then
+    echo "Activation failed: could not reach TaskVeda license server (network/timeout)." >&2
+    echo "Check your internet, then run: taskveda license" >&2
+    echo "$SUPPORT" >&2
+    exit 1
+  fi
   ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
 try:
- d=json.load(sys.stdin); print('' if d.get('ok') else str(d.get('error','')))
+ d=json.load(sys.stdin); print('' if d.get('ok') else str(d.get('error','bad_response')))
 except Exception:
- print('activation_failed')" 2>/dev/null || echo activation_failed)
+ print('bad_server_response')" 2>/dev/null || echo bad_server_response)
   if [ "$ERR" = "needs_name" ]; then
     printf "Enter your name for this TaskVeda AI access: " >&2
     read -r LICENSE_NAME
@@ -276,11 +286,17 @@ print(json.dumps(p))" 2>/dev/null || true)
     printf '%s' "$_RESP"
   }
   RESP=$(post_activate)
+  if [ -z "$RESP" ]; then
+    echo "Activation failed: could not reach TaskVeda license server (network/timeout)." >&2
+    echo "Check your internet, then run: taskveda license" >&2
+    echo "$SUPPORT" >&2
+    exit 1
+  fi
   ERR=$(printf '%s' "$RESP" | python3 -c "import sys,json
 try:
- d=json.load(sys.stdin); print('' if d.get('ok') else str(d.get('error','')))
+ d=json.load(sys.stdin); print('' if d.get('ok') else str(d.get('error','bad_response')))
 except Exception:
- print('activation_failed')" 2>/dev/null || echo activation_failed)
+ print('bad_server_response')" 2>/dev/null || echo bad_server_response)
   if [ "$ERR" = "needs_name" ]; then
     printf "Enter your name for this TaskVeda AI access: "
     read -r LICENSE_NAME
