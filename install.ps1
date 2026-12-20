@@ -18,7 +18,7 @@ foreach ($p in @(
 $oldMarker = Join-Path $env:USERPROFILE ".opencode\bin\.taskveda-runtime"
 if (Test-Path $oldMarker) { Remove-Item $oldMarker -Force -ErrorAction SilentlyContinue }
 
-# 2) Install TaskVeda AI engine (baseline build: works on low-end/older CPUs)
+# 2) Install TaskVeda AI engine (Node single-executable: no Bun, no Bun crash)
 $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
 New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "bin") | Out-Null
@@ -27,12 +27,12 @@ Write-Host "Downloading TaskVeda AI..."
 try {
     $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
     $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
-    $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64-baseline.zip"
+    $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
     Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
     Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
     Copy-Item $taskvedaExe (Join-Path $TaskVedaHome "bin\taskveda-ai.exe") -Force
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
-    Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-baseline" -NoNewline
+    Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-node" -NoNewline
     $ProgressPreference = $prev
     Write-Host "TaskVeda AI runtime ready."
 } catch {
