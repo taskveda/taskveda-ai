@@ -230,7 +230,7 @@ This repo is the source of truth for the TaskVeda AI student setup. When giving 
 
 - Launcher command: `taskveda` (interactive) / `taskveda run "..."` (one-shot)
 - Default config: `config/taskveda-ai/config.jsonc`
-- Free default model: `opencode/deepseek-v4.1-flash-free`
+- Free default model: `iceman-free` (TaskVeda AI default)
 - Students can switch models with `/models` and add keys with `/connect`
 - Sample project: `examples/study-notes-app/` (offline, no build step)
 
