@@ -2,7 +2,7 @@
 rem TaskVeda AI launcher (Windows) - TaskVeda-branded coding agent, isolated setup.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI elsewhere.
 setlocal
-set "TASKVEDA_AI_VERSION=0.1.2"
+set "TASKVEDA_AI_VERSION=0.1.3"
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
 set "XDG_CONFIG_HOME=%TASKVEDA_AI_HOME%\config-home"
 set "XDG_DATA_HOME=%TASKVEDA_AI_HOME%\data-home"
@@ -33,10 +33,7 @@ if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
 
 if "%~1"=="mcp" goto :mcp
 if defined TV_BINARY goto :run_branded
-if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :run_exe
-where opencode >nul 2>&1 && goto :run_path
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
-echo or install the engine manually, then try again. 1>&2
 exit /b 1
 
 :run_branded
@@ -53,8 +50,6 @@ exit /b %ERRORLEVEL%
 
 :mcp
 if defined TV_BINARY goto :mcp_branded
-if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :mcp_exe
-where opencode >nul 2>&1 && goto :mcp_path
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
 exit /b 1
 
@@ -84,15 +79,9 @@ exit /b 1
 
 :update
 shift
-if "%BRANDED%"=="1" (
-  echo TaskVeda AI is pinned to your TaskVeda-branded build.
-  echo Free models refresh automatically - reopen TaskVeda AI and check /models.
-  exit /b 0
-)
-if exist "%USERPROFILE%\.opencode\bin\opencode.exe" goto :update_exe
-where opencode >nul 2>&1 && goto :update_path
-echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
-exit /b 1
+echo TaskVeda AI is pinned to your TaskVeda-branded build.
+echo Free models refresh automatically - reopen TaskVeda AI and check /models.
+exit /b 0
 
 :update_exe
 "%USERPROFILE%\.opencode\bin\opencode.exe" upgrade %*
@@ -104,13 +93,7 @@ exit /b %ERRORLEVEL%
 
 :version
 echo TaskVeda AI v%TASKVEDA_AI_VERSION%
-if "%BRANDED%"=="1" (
-  echo Core: TaskVeda AI branded runtime
-) else if exist "%USERPROFILE%\.opencode\bin\opencode.exe" (
-  for /f "delims=" %%V in ('"%USERPROFILE%\.opencode\bin\opencode.exe" --version 2^>nul') do echo Core: %%V
-) else (
-  where opencode >nul 2>&1 && for /f "delims=" %%V in ('opencode --version 2^>nul') do echo Core: %%V
-)
+echo Core: TaskVeda AI branded runtime
 echo Built by TaskVeda · Your Career. Our Mission.
 exit /b 0
 
