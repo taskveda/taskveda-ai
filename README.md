@@ -14,7 +14,7 @@ Built for the TaskVeda 45-day AI accelerator — so students can go from idea to
 ## What you get
 
 - **TaskVeda license access** — activate once with your TaskVeda AI key, then use TaskVeda AI on your device.
-- **Free models to start** — default model is `opencode/deepseek-v4.1-flash-free` (switch anytime with `/models`).
+- **Free models to start** — default model is `openrouter/deepseek-v4.1-flash-free` (switch anytime with `/models`).
 - **10+ free models** — switch anytime with `/models` inside TaskVeda AI.
 - **One-command setup** — install, open a new terminal, run `taskveda`.
 - **Isolated & safe** — its own config/data/cache under `~/taskveda-ai/`; your other setups are never touched.
@@ -63,7 +63,7 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 ## First run
 
 - **Activate:** run `taskveda` and enter your TaskVeda AI license key when asked (mentor/paid keys will also ask for your name).
-- **Default model:** `opencode/deepseek-v4.1-flash-free` (switch anytime with `/models`).
+- **Default model:** `openrouter/deepseek-v4.1-flash-free` (switch anytime with `/models`).
 - **Switch models:** type `/models` inside TaskVeda AI to pick from other free models.
 - **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key (your key = your own limit).
 - **Runs locally, isolated:** TaskVeda AI keeps its own config, sessions and cache under `~/taskveda-ai/`. Your other setups are never touched.
@@ -230,7 +230,7 @@ This repo is the source of truth for the TaskVeda AI student setup. When giving 
 
 - Launcher command: `taskveda` (interactive) / `taskveda run "..."` (one-shot)
 - Default config: `config/taskveda-ai/config.jsonc`
-- Free default model: `opencode/deepseek-v4.1-flash-free` (TaskVeda AI default)
+- Free default model: `openrouter/deepseek-v4.1-flash-free` (TaskVeda AI default)
 - Students can switch models with `/models` and add keys with `/connect`
 - Sample project: `examples/study-notes-app/` (offline, no build step)
 
