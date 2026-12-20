@@ -17,77 +17,40 @@ echo "Installing TaskVeda AI..."
 
 mkdir -p "$BIN_DIR" "$LOCAL_BIN" "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home"
 
-# 1) Install TaskVeda AI runtime
+# 1) Install TaskVeda AI runtime (Node single-executable: no Bun, no Bun crash)
 OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
+BASE="https://github.com/taskveda/taskveda-ai/releases/latest/download"
 
-install_taskveda_binary() {
-  if ! command -v curl >/dev/null 2>&1; then
-    return 1
-  fi
-  echo "Downloading TaskVeda AI for $OS/$ARCH..."
-  TMP_BIN="$TASKVEDA_BIN.tmp"
-  if curl -fL --progress-bar "$TASKVEDA_RELEASE_URL" -o "$TMP_BIN"; then
-    chmod +x "$TMP_BIN"
-    mv "$TMP_BIN" "$TASKVEDA_BIN"
-    # macOS Gatekeeper can quarantine downloaded binaries
-    if [ "$OS" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then
-      xattr -d com.apple.quarantine "$TASKVEDA_BIN" >/dev/null 2>&1 || true
-    fi
-    echo "Installed TaskVeda AI binary to $TASKVEDA_BIN"
-    return 0
-  fi
-  rm -f "$TMP_BIN" 2>/dev/null || true
-  return 1
-}
+# Remove old Bun-based engines that could crash
+rm -f "$HOME/.opencode/bin/opencode" "$HOME/bin/taskveda-ai" 2>/dev/null || true
 
-if [ -x "$TASKVEDA_BIN" ]; then
-  echo "Found TaskVeda AI already installed at $TASKVEDA_BIN"
-  touch "$HOME/.opencode/bin/.taskveda-runtime" 2>/dev/null || true
-elif [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
-  if ! install_taskveda_binary; then
-    echo "Setting up TaskVeda AI..."
-    if ! command -v curl >/dev/null 2>&1; then
-      echo "curl is required. Install curl and re-run this script."
-      exit 1
-    fi
-    mkdir -p "$HOME/.opencode/bin"
-    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-arm64.zip" -o /tmp/taskveda-ai-runtime.zip >/dev/null 2>&1
-    unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
-    chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
-    rm -f /tmp/taskveda-ai-runtime.zip
-    touch "$HOME/.opencode/bin/.taskveda-runtime"
-    echo "TaskVeda AI runtime ready."
-  fi
-elif [ -x "$HOME/.opencode/bin/opencode" ] && [ -f "$HOME/.opencode/bin/.taskveda-runtime" ]; then
-  echo "Found TaskVeda AI runtime already installed"
-elif command -v opencode >/dev/null 2>&1; then
-  echo "Found TaskVeda AI runtime in PATH"
+echo "Downloading TaskVeda AI for $OS/$ARCH..."
+mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
+TMPD=$(mktemp -d)
+case "$OS-$ARCH" in
+  Darwin-arm64)
+    curl -fL "$BASE/taskveda-ai" -o "$TMPD/taskveda-ai" >/dev/null 2>&1 ;;
+  Linux-x86_64|Linux-amd64)
+    curl -fL "$BASE/taskveda-ai-linux-x64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+  Linux-aarch64|Linux-arm64)
+    curl -fL "$BASE/taskveda-ai-linux-arm64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+  *)
+    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
+esac
+if [ -f "$TMPD/taskveda-ai" ]; then
+  chmod +x "$TMPD/taskveda-ai"
+  mv "$TMPD/taskveda-ai" "$TASKVEDA_BIN"
+  if [ "$OS" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then xattr -d com.apple.quarantine "$TASKVEDA_BIN" >/dev/null 2>&1 || true; fi
+  echo "Installed TaskVeda AI to $TASKVEDA_BIN"
+elif [ -x "$HOME/.opencode/bin/opencode" ]; then
+  echo "TaskVeda AI runtime ready."
 else
-  echo "Downloading TaskVeda AI..."
-  if ! command -v curl >/dev/null 2>&1; then
-    echo "curl is required. Install curl and re-run this script."
-    exit 1
-  fi
-  mkdir -p "$HOME/.opencode/bin"
-  case "$OS-$ARCH" in
-    Darwin-x86_64) PKG="opencode-darwin-x64.zip" ;;
-    Linux-x86_64)  PKG="opencode-linux-x64.zip" ;;
-    Linux-aarch64|Linux-arm64) PKG="opencode-linux-arm64.zip" ;;
-    *) PKG="" ;;
-  esac
-  if [ -n "$PKG" ]; then
-    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/$PKG" -o /tmp/taskveda-ai-runtime.zip >/dev/null 2>&1
-    unzip -oq /tmp/taskveda-ai-runtime.zip -d "$HOME/.opencode/bin" >/dev/null 2>&1
-    chmod +x "$HOME/.opencode/bin/opencode" >/dev/null 2>&1 || true
-    rm -f /tmp/taskveda-ai-runtime.zip
-    touch "$HOME/.opencode/bin/.taskveda-runtime"
-    echo "TaskVeda AI runtime ready."
-  else
-    echo "Could not detect platform automatically. Please use macOS Apple Silicon, macOS Intel, or Linux x64/arm64."
-    exit 1
-  fi
+  echo "Could not install TaskVeda AI for this platform." >&2
+  rm -rf "$TMPD"
+  exit 1
 fi
+rm -rf "$TMPD"
 
 # 2) Create isolated TaskVeda AI folders and copy config
 # Back up an existing config before refreshing (preserves any local customizations)
