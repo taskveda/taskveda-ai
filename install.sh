@@ -30,13 +30,13 @@ mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
 TMPD=$(mktemp -d)
 case "$OS-$ARCH" in
   Darwin-arm64)
-    curl -fL# "$BASE/taskveda-ai" -o "$TMPD/taskveda-ai" ;;
+    curl -fL --progress-bar -o "$TMPD/taskveda-ai" "$BASE/taskveda-ai" ;;
   Linux-x86_64|Linux-amd64)
-    curl -fL# "$BASE/taskveda-ai-linux-x64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    curl -fL --progress-bar -o "$TMPD/p.zip" "$BASE/taskveda-ai-linux-x64.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   Linux-aarch64|Linux-arm64)
-    curl -fL# "$BASE/taskveda-ai-linux-arm64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    curl -fL --progress-bar -o "$TMPD/p.zip" "$BASE/taskveda-ai-linux-arm64.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   *)
-    curl -fL# "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
+    curl -fL --progress-bar -o "$TMPD/p.zip" "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
 esac
 if [ -f "$TMPD/taskveda-ai" ]; then
   chmod +x "$TMPD/taskveda-ai"
