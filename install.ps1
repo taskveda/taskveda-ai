@@ -27,8 +27,12 @@ Write-Host "⬇️  Downloading TaskVeda AI (this may take a minute)..."
 try {
     $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
     $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
+    $bits = Get-Command Start-BitsTransfer -ErrorAction SilentlyContinue
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
-    if ($curl) {
+    if ($bits) {
+        Import-Module BitsTransfer -ErrorAction SilentlyContinue
+        Start-BitsTransfer -Source $url -Destination $zipPath -DisplayName "TaskVeda AI" -Description "Downloading TaskVeda AI..."
+    } elseif ($curl) {
         & $curl.Source -fL --progress-bar -o $zipPath $url
         if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
     } else {
