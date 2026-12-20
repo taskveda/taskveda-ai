@@ -13,7 +13,7 @@ LOCAL_BIN="$HOME/.local/bin"
 TASKVEDA_BIN="$BIN_DIR/taskveda-ai"
 TASKVEDA_RELEASE_URL="https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai"
 
-echo "Installing TaskVeda AI..."
+echo "🚀 Installing TaskVeda AI..."
 
 mkdir -p "$BIN_DIR" "$LOCAL_BIN" "$TASKVEDA_HOME/config-home/opencode" "$TASKVEDA_HOME/data-home" "$TASKVEDA_HOME/cache-home"
 
@@ -25,28 +25,28 @@ BASE="https://github.com/taskveda/taskveda-ai/releases/latest/download"
 # Remove old Bun-based engines that could crash
 rm -f "$HOME/.opencode/bin/opencode" "$HOME/bin/taskveda-ai" 2>/dev/null || true
 
-echo "Downloading TaskVeda AI for $OS/$ARCH..."
+echo "⬇️  Downloading TaskVeda AI for $OS/$ARCH (this may take a minute)..."
 mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
 TMPD=$(mktemp -d)
 case "$OS-$ARCH" in
   Darwin-arm64)
-    curl -fL "$BASE/taskveda-ai" -o "$TMPD/taskveda-ai" >/dev/null 2>&1 ;;
+    curl -fL# "$BASE/taskveda-ai" -o "$TMPD/taskveda-ai" ;;
   Linux-x86_64|Linux-amd64)
-    curl -fL "$BASE/taskveda-ai-linux-x64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    curl -fL# "$BASE/taskveda-ai-linux-x64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   Linux-aarch64|Linux-arm64)
-    curl -fL "$BASE/taskveda-ai-linux-arm64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    curl -fL# "$BASE/taskveda-ai-linux-arm64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   *)
-    curl -fL "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" -o "$TMPD/p.zip" >/dev/null 2>&1 && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
+    curl -fL# "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" -o "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
 esac
 if [ -f "$TMPD/taskveda-ai" ]; then
   chmod +x "$TMPD/taskveda-ai"
   mv "$TMPD/taskveda-ai" "$TASKVEDA_BIN"
   if [ "$OS" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then xattr -d com.apple.quarantine "$TASKVEDA_BIN" >/dev/null 2>&1 || true; fi
-  echo "Installed TaskVeda AI to $TASKVEDA_BIN"
+  echo "✅ Installed TaskVeda AI to $TASKVEDA_BIN"
 elif [ -x "$HOME/.opencode/bin/opencode" ]; then
-  echo "TaskVeda AI runtime ready."
+  echo "✅ TaskVeda AI runtime ready."
 else
-  echo "Could not install TaskVeda AI for this platform." >&2
+  echo "❌ Could not install TaskVeda AI for this platform." >&2
   rm -rf "$TMPD"
   exit 1
 fi
@@ -83,13 +83,13 @@ fi
 echo ""
 # 5) Verify the launcher actually runs
 if "$BIN_DIR/taskveda" --version >/dev/null 2>&1; then
-  echo "Verified: the taskveda command runs."
+  echo "✅ Verified: the taskveda command runs."
 else
   echo "Installed, but the version check failed. Open a NEW terminal and try: taskveda --version"
 fi
 
 echo ""
-echo "Done. Open a NEW terminal window, then run:"
+echo "🎉 Done. Open a NEW terminal window, then run:"
 echo "  taskveda                                        # interactive coding agent"
 echo "  taskveda run \"Build me a study notes app\"       # build something in one line"
 echo ""

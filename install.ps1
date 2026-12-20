@@ -6,7 +6,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $TaskVedaHome = Join-Path $env:USERPROFILE "taskveda-ai"
 $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
-Write-Host "Installing TaskVeda AI..."
+Write-Host "🚀 Installing TaskVeda AI..."
 
 # 1) Remove any old crashing engine (old Bun / old opencode)
 foreach ($p in @(
@@ -23,9 +23,9 @@ $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
 New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "bin") | Out-Null
 $taskvedaExe = Join-Path $runtimeDir "taskveda-ai.exe"
-Write-Host "Downloading TaskVeda AI..."
+Write-Host "⬇️  Downloading TaskVeda AI (this may take a minute)..."
 try {
-    $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+    $prev = $ProgressPreference; $ProgressPreference = 'Continue'
     $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
     $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
     Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
@@ -34,9 +34,10 @@ try {
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
     Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-node" -NoNewline
     $ProgressPreference = $prev
-    Write-Host "TaskVeda AI runtime ready."
+    Write-Host "✅ TaskVeda AI runtime ready."
 } catch {
-    Write-Host "Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
+    $ProgressPreference = $prev
+    Write-Host "❌ Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
     throw
 }
 
@@ -83,7 +84,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "Done. Open a NEW PowerShell window, then run:"
+Write-Host "🎉 Done. Open a NEW PowerShell window, then run:"
 Write-Host "  taskveda                                        # interactive coding agent"
 Write-Host '  taskveda run "Build me a study notes app"       # build something in one line'
 Write-Host ""
