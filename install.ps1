@@ -74,7 +74,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.1.9" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.0" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session

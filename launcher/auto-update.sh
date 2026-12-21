@@ -39,6 +39,20 @@ chmod +x "$NEW" 2>/dev/null || true
 # atomic replace; if the engine is running, mv still replaces the directory entry on Unix
 mv -f "$NEW" "$ENGINE" 2>/dev/null || { rm -rf "$TMP"; exit 0; }
 chmod +x "$ENGINE" 2>/dev/null || true
+
+# Also refresh launcher + updater scripts so fixes reach existing installs (no prompts).
+if curl -fsSL --max-time 60 -o "$TMP/launcher.zip" "$BASE/taskveda-launcher.zip" 2>/dev/null; then
+  mkdir -p "$TMP/l" && unzip -oq "$TMP/launcher.zip" -d "$TMP/l" 2>/dev/null || true
+  for dest in "$HOME/bin" "$HOME/.local/bin"; do
+    [ -d "$dest" ] || continue
+    [ -f "$TMP/l/launcher/taskveda" ] && cp -f "$TMP/l/launcher/taskveda" "$dest/taskveda" 2>/dev/null || true
+    [ -f "$TMP/l/launcher/auto-update.sh" ] && cp -f "$TMP/l/launcher/auto-update.sh" "$dest/auto-update.sh" 2>/dev/null || true
+    chmod +x "$dest/taskveda" "$dest/auto-update.sh" 2>/dev/null || true
+  done
+  mkdir -p "$HOME_BASE" 2>/dev/null || true
+  [ -f "$TMP/l/launcher/auto-update.sh" ] && cp -f "$TMP/l/launcher/auto-update.sh" "$HOME_BASE/auto-update.sh" 2>/dev/null || true
+fi
+
 printf '%s' "$REMOTE" > "$VERSION_FILE" 2>/dev/null || true
 rm -rf "$TMP"
 exit 0

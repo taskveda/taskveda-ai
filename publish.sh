@@ -45,12 +45,19 @@ cp dist/cli-linux-x64-baseline/bin/opencode "$WORK/lx/taskveda-ai"
 cp dist/cli-linux-arm64/bin/opencode "$WORK/la/taskveda-ai"
 (cd "$WORK/la" && zip -q "$WORK/taskveda-ai-linux-arm64.zip" taskveda-ai)
 
+# Bundle launcher + config so existing installs get launcher fixes too.
+SRC="$HOME/taskveda-ai-src"
+mkdir -p "$WORK/bundle"
+cp -R "$SRC/launcher" "$SRC/config" "$WORK/bundle/"
+(cd "$WORK/bundle" && zip -qr "$WORK/taskveda-launcher.zip" launcher config)
+
 echo "==> Creating release $TAG on $REPO"
 gh release create "$TAG" --repo "$REPO" --title "TaskVeda AI $TAG" \
   --notes "TaskVeda AI $TAG — silent auto-update. Free models working." \
   "$WORK/taskveda-ai" \
   "$WORK/taskveda-ai-windows-x64.zip" \
   "$WORK/taskveda-ai-linux-x64.zip" \
-  "$WORK/taskveda-ai-linux-arm64.zip"
+  "$WORK/taskveda-ai-linux-arm64.zip" \
+  "$WORK/taskveda-launcher.zip"
 
 echo "Done. Every laptop picks up $TAG on next launch (no prompts)."

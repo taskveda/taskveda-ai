@@ -41,6 +41,26 @@ try {
     # Try the primary location, then the mirror; leave OpenCode untouched.
     if (Test-Path $engine) { Copy-Item $new $engine -Force }
     if (Test-Path $mirror) { Copy-Item $new $mirror -Force }
+    # Refresh launcher + updater scripts so fixes reach existing installs (no prompts).
+    $lzip = Join-Path $env:TEMP 'taskveda-launcher.zip'
+    try {
+        $curl2 = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl2) { & $curl2.Source -fsSL --max-time 60 -o $lzip "$base/taskveda-launcher.zip" }
+        else { Invoke-WebRequest -Uri "$base/taskveda-launcher.zip" -OutFile $lzip -TimeoutSec 60 -UseBasicParsing }
+        $lstage = Join-Path $env:TEMP 'taskveda-launcher-stage'
+        if (Test-Path $lstage) { Remove-Item $lstage -Recurse -Force }
+        Expand-Archive -Path $lzip -DestinationPath $lstage -Force
+        $binDir = Join-Path $env:USERPROFILE '.local\bin'
+        foreach ($f in @('taskveda.cmd','auto-update.ps1','activate-license.ps1')) {
+            $src = Join-Path $lstage "launcher\$f"
+            if (Test-Path $src) {
+                if (Test-Path (Join-Path $binDir $f)) { Copy-Item $src (Join-Path $binDir $f) -Force }
+                if (Test-Path (Join-Path $homeDir $f)) { Copy-Item $src (Join-Path $homeDir $f) -Force }
+            }
+        }
+        Remove-Item $lzip -Force -ErrorAction SilentlyContinue
+        Remove-Item $lstage -Recurse -Force -ErrorAction SilentlyContinue
+    } catch {}
     New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
     Set-Content -Path $versionFile -Value $remote -NoNewline
     Remove-Item $zip -Force -ErrorAction SilentlyContinue
