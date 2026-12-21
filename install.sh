@@ -28,15 +28,45 @@ rm -f "$HOME/bin/taskveda-ai" "$HOME/.opencode/bin/taskveda-ai" 2>/dev/null || t
 echo "⬇️  Downloading TaskVeda AI for $OS/$ARCH (this may take a minute)..."
 mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
 TMPD=$(mktemp -d)
+
+# 4-way parallel download with safe fallback to one stream.
+fast_dl() {
+  url="$1"; out="$2"
+  len=$(curl -fsSLI "$url" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}' | tail -n1)
+  case "$len" in ''|*[!0-9]*) len=0 ;; esac
+  if [ "$len" -gt 4000000 ]; then
+    seg=$(( (len + 3) / 4 ))
+    pids=""; i=0
+    while [ $i -lt 4 ]; do
+      s=$((i * seg)); e=$(( (i + 1) * seg - 1 ))
+      [ $e -ge $len ] && e=$((len - 1))
+      [ $s -gt $e ] && break
+      curl -fsSL --max-time 300 -r "$s-$e" -o "$out.part$i" "$url" 2>/dev/null &
+      pids="$pids $!"; i=$((i + 1))
+    done
+    ok=1
+    for p in $pids; do wait $p 2>/dev/null || ok=0; done
+    if [ $ok -eq 1 ]; then
+      : > "$out"
+      j=0
+      while [ $j -lt $i ]; do cat "$out.part$j" >> "$out" 2>/dev/null || ok=0; rm -f "$out.part$j"; j=$((j + 1)); done
+    fi
+    got=$(wc -c < "$out" 2>/dev/null | tr -d ' ' || echo 0)
+    [ $ok -eq 1 ] && [ "$got" = "$len" ] && return 0
+    rm -f "$out" "$out".part* 2>/dev/null || true
+  fi
+  curl -fL --progress-bar -o "$out" "$url"
+}
+
 case "$OS-$ARCH" in
   Darwin-arm64)
-    curl -fL --progress-bar -o "$TMPD/taskveda-ai" "$BASE/taskveda-ai" ;;
+    fast_dl "$BASE/taskveda-ai" "$TMPD/taskveda-ai" ;;
   Linux-x86_64|Linux-amd64)
-    curl -fL --progress-bar -o "$TMPD/p.zip" "$BASE/taskveda-ai-linux-x64.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    fast_dl "$BASE/taskveda-ai-linux-x64.zip" "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   Linux-aarch64|Linux-arm64)
-    curl -fL --progress-bar -o "$TMPD/p.zip" "$BASE/taskveda-ai-linux-arm64.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
+    fast_dl "$BASE/taskveda-ai-linux-arm64.zip" "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   *)
-    curl -fL --progress-bar -o "$TMPD/p.zip" "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
+    fast_dl "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
 esac
 if [ -f "$TMPD/taskveda-ai" ]; then
   chmod +x "$TMPD/taskveda-ai"
@@ -72,7 +102,7 @@ if [ -f "$SCRIPT_DIR/launcher/auto-update.sh" ]; then
 fi
 # Record which release the installed engine came from (auto-updater compares this)
 if [ ! -f "$TASKVEDA_HOME/engine.version" ]; then
-  printf 'v0.2.2' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
+  printf 'v0.2.3' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
 fi
 chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
 
