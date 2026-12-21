@@ -43,12 +43,20 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 
 **macOS Apple Silicon (direct TaskVeda download):** the installer downloads the `taskveda-ai` binary automatically. You can also download it manually from the [latest release](https://github.com/taskveda/taskveda-ai/releases/latest), place it at `~/bin/taskveda-ai`, then run `chmod +x ~/bin/taskveda-ai`. The `taskveda` command uses this TaskVeda binary when present.
 
-### Windows (PowerShell)
+### Windows (PowerShell — not Command Prompt)
+
+> Open **Windows PowerShell** (Start → type `PowerShell`). Do **not** paste this into Command Prompt (CMD) — CMD does not recognize `irm` and will show “not recognized as an internal or external command”.
 
 ```powershell
 irm https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile $env:TEMP\taskveda-ai.zip
 Expand-Archive $env:TEMP\taskveda-ai.zip -DestinationPath $env:TEMP\taskveda-ai -Force
 powershell -ExecutionPolicy Bypass -File $env:TEMP\taskveda-ai\install.ps1
+```
+
+If you are in Command Prompt (CMD), run this instead:
+
+```cmd
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile $env:TEMP\taskveda-ai.zip; Expand-Archive $env:TEMP\taskveda-ai.zip -DestinationPath $env:TEMP\taskveda-ai -Force; & $env:TEMP\taskveda-ai\install.ps1"
 ```
 
 Then **open a NEW PowerShell window** and run:
