@@ -98,8 +98,30 @@ try {
         Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
         $ProgressPreference = $prev
     }
-    Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
-    Copy-Item $taskvedaExe (Join-Path $TaskVedaHome "bin\taskveda-ai.exe") -Force
+    # Extract to a STAGING folder first. Expand-Archive -Force on a running .exe fails with Access Denied.
+    $stage = Join-Path $env:TEMP "taskveda-ai-stage"
+    if (Test-Path $stage) { Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue }
+    Expand-Archive -Path $zipPath -DestinationPath $stage -Force
+    $stagedExe = Join-Path $stage "taskveda-ai.exe"
+    if (-not (Test-Path $stagedExe)) { throw "Engine missing from download" }
+
+    # Replace the engine safely. If it is locked by a running TaskVeda session,
+    # write a .new.exe that the launcher picks up on the next start.
+    $installed = $false
+    foreach ($target in @($taskvedaExe, (Join-Path $TaskVedaHome "bin\taskveda-ai.exe"))) {
+        try {
+            New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+            Copy-Item $stagedExe $target -Force -ErrorAction Stop
+            $installed = $true
+        } catch {
+            $newTarget = [IO.Path]::ChangeExtension($target, "new.exe")
+            Copy-Item $stagedExe $newTarget -Force -ErrorAction SilentlyContinue
+        }
+    }
+    if (-not $installed) {
+        Write-Host "⚠ Engine is in use. Close TaskVeda AI — the update will apply on next start."
+    }
+    Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
     Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-node" -NoNewline
     Write-Host "✅ TaskVeda AI runtime ready."
@@ -134,7 +156,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.4" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.5" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session

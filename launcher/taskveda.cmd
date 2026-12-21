@@ -2,7 +2,7 @@
 rem TaskVeda AI launcher (Windows) - TaskVeda-branded coding agent, isolated setup.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI elsewhere.
 setlocal
-set "TASKVEDA_AI_VERSION=0.2.4"
+set "TASKVEDA_AI_VERSION=0.2.5"
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
 set "XDG_CONFIG_HOME=%TASKVEDA_AI_HOME%\config-home"
 set "XDG_DATA_HOME=%TASKVEDA_AI_HOME%\data-home"
@@ -11,6 +11,8 @@ set OPENAI_API_KEY=
 set ANTHROPIC_API_KEY=
 
 set "TV_BINARY="
+if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.new.exe" set "TV_BINARY=%TASKVEDA_AI_HOME%\bin\taskveda-ai.new.exe"
+if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe"
 if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe" set "TV_BINARY=%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe"
 if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
 set "BRANDED=0"

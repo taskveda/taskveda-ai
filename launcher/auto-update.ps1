@@ -38,9 +38,15 @@ try {
     Expand-Archive -Path $zip -DestinationPath $stage -Force
     $new = Join-Path $stage 'taskveda-ai.exe'
     if (-not (Test-Path $new)) { throw 'missing engine' }
-    # Try the primary location, then the mirror; leave OpenCode untouched.
-    if (Test-Path $engine) { Copy-Item $new $engine -Force }
-    if (Test-Path $mirror) { Copy-Item $new $mirror -Force }
+    # Try the primary location, then the mirror. If locked by a running session,
+    # write .new.exe which the launcher picks up next start. Leave OpenCode untouched.
+    foreach ($target in @($engine, $mirror)) {
+        try { if (Test-Path $target) { Copy-Item $new $target -Force -ErrorAction Stop } }
+        catch {
+            $alt = [IO.Path]::ChangeExtension($target, "new.exe")
+            Copy-Item $new $alt -Force -ErrorAction SilentlyContinue
+        }
+    }
     # Refresh launcher + updater scripts so fixes reach existing installs (no prompts).
     $lzip = Join-Path $env:TEMP 'taskveda-launcher.zip'
     try {
