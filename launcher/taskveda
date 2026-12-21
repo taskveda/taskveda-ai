@@ -3,7 +3,7 @@
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd 2>/dev/null)
-TASKVEDA_AI_VERSION="0.2.0"
+TASKVEDA_AI_VERSION="0.2.1"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
@@ -180,6 +180,14 @@ if [ "$ACTIVATED" != "1" ]; then
     echo "$SUPPORT" >&2
     exit 1
   fi
+  # One 7-day trial per laptop: block re-entering a trial key already used here.
+  TRIAL_USED="$TASKVEDA_HOME/trial.used"
+  KH=$(printf '%s' "$LICENSE_KEY" | python3 -c "import sys,hashlib;print(hashlib.sha256(sys.stdin.read().strip().encode()).hexdigest())" 2>/dev/null || true)
+  if [ -n "$KH" ] && [ -f "$TRIAL_USED" ] && grep -qx "$KH" "$TRIAL_USED" 2>/dev/null; then
+    echo "This 7-day TaskVeda AI access has already been used on this laptop." >&2
+    echo "$SUPPORT" >&2
+    exit 1
+  fi
   MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
   LICENSE_NAME="${TASKVEDA_LICENSE_NAME:-}"
   post_activate() {
@@ -241,6 +249,19 @@ key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
 open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
 json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp,'last_check':int(time.time())},open(os.environ['META_FILE'],'w'))
+" 2>/dev/null || true
+    # Remember trial keys used on this laptop so they cannot be reused after expiry.
+    printf '%s' "$RESP" | TRIAL_USED="$TRIAL_USED" KH="$KH" python3 -c "
+import sys,json,os
+try:
+ d=json.load(sys.stdin)
+ if d.get('role')=='trial':
+  kh=os.environ.get('KH','')
+  p=os.environ['TRIAL_USED']
+  lines=open(p).read().splitlines() if os.path.exists(p) else []
+  if kh and kh not in lines:
+   open(p,'a').write(kh+'\n')
+except Exception: pass
 " 2>/dev/null || true
     echo "TaskVeda AI activated on this device."
   else

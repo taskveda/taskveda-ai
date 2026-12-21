@@ -79,6 +79,18 @@ if (-not $key) {
 }
 if (-not $key) { Write-Host 'License key is required.'; Write-Host $Support; exit 1 }
 
+# One 7-day trial per laptop: block re-entering a trial key already used here.
+$hashBytesCheck = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($key))
+$keyHashCheck = [BitConverter]::ToString($hashBytesCheck).Replace('-', '').ToLower()
+$trialUsed = Join-Path $homeDir 'trial.used'
+if (Test-Path $trialUsed) {
+  if ((Get-Content $trialUsed) -contains $keyHashCheck) {
+    Write-Host 'This 7-day TaskVeda AI access has already been used on this laptop.'
+    Write-Host $Support
+    exit 1
+  }
+}
+
 $hint = "$env:OS|$([Environment]::OSVersion.VersionString)|$env:COMPUTERNAME"
 $hint = $hint.Substring(0, [Math]::Min(120, $hint.Length))
 $name = $env:TASKVEDA_LICENSE_NAME
@@ -124,5 +136,9 @@ $meta = @{
   last_check = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 }
 $meta | ConvertTo-Json -Compress | Set-Content $metaFile
+if ([string]$r.role -eq 'trial') {
+  if (-not (Test-Path $trialUsed)) { New-Item -ItemType File -Force -Path $trialUsed | Out-Null }
+  if ((Get-Content $trialUsed) -notcontains $keyHashCheck) { Add-Content -Path $trialUsed -Value $keyHashCheck }
+}
 Write-Host 'TaskVeda AI activated on this device.'
 exit 0
