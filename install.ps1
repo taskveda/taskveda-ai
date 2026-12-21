@@ -27,12 +27,13 @@ try {
     $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
     $bits = Get-Command Start-BitsTransfer -ErrorAction SilentlyContinue
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
-    if ($bits) {
-        Import-Module BitsTransfer -ErrorAction SilentlyContinue
-        Start-BitsTransfer -Source $url -Destination $zipPath -DisplayName "TaskVeda AI" -Description "Downloading TaskVeda AI..."
-    } elseif ($curl) {
+    if ($curl) {
+        # Fast foreground download with a live percentage/progress bar.
         & $curl.Source -fL --progress-bar -o $zipPath $url
         if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
+    } elseif ($bits) {
+        Import-Module BitsTransfer -ErrorAction SilentlyContinue
+        Start-BitsTransfer -Source $url -Destination $zipPath -DisplayName "TaskVeda AI" -Description "Downloading TaskVeda AI..."
     } else {
         $prev = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
         Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
@@ -74,7 +75,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.1" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.2" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session
