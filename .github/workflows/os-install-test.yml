@@ -19,6 +19,7 @@ jobs:
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - name: Download installer ZIP from taskveda.in
         run: |
@@ -69,6 +70,7 @@ jobs:
       matrix:
         os: [windows-2022, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - name: Download installer ZIP (PowerShell 5.1)
         shell: powershell
@@ -92,13 +94,13 @@ jobs:
       - name: Verify install and no-key gate
         shell: cmd
         run: |
-          "%USERPROFILE%\.local\bin\taskveda.cmd" --version
+          call "%USERPROFILE%\.local\bin\taskveda.cmd" --version
           if errorlevel 1 exit /b 1
           dir "%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
           if errorlevel 1 exit /b 1
           type "%USERPROFILE%\taskveda-ai\engine.version"
           echo.
-          echo. | "%USERPROFILE%\.local\bin\taskveda.cmd" run hi > "%RUNNER_TEMP%\nokey.log" 2>&1
+          echo. | call "%USERPROFILE%\.local\bin\taskveda.cmd" run hi > "%RUNNER_TEMP%\nokey.log" 2>&1
           set RC=%ERRORLEVEL%
           type "%RUNNER_TEMP%\nokey.log"
           if "%RC%"=="0" exit /b 1
@@ -108,7 +110,7 @@ jobs:
         env:
           TASKVEDA_LICENSE_KEY: ${{ secrets.QA_TRIAL_KEY }}
         run: |
-          "%USERPROFILE%\.local\bin\taskveda.cmd" run --model opencode/iceman-free "Reply with exactly: WIN_QA_OK" > "%RUNNER_TEMP%\run.log" 2>&1
+          call "%USERPROFILE%\.local\bin\taskveda.cmd" run --model opencode/iceman-free "Reply with exactly: WIN_QA_OK" > "%RUNNER_TEMP%\run.log" 2>&1
           set RC=%ERRORLEVEL%
           type "%RUNNER_TEMP%\run.log"
           if not "%RC%"=="0" exit /b 1
