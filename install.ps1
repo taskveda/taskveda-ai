@@ -8,10 +8,8 @@ $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
 Write-Host "🚀 Installing TaskVeda AI..."
 
-# 1) Remove any old crashing engine (old Bun / old opencode)
+# 1) Remove old TaskVeda/Bun engines that could crash (do NOT delete user's opencode)
 foreach ($p in @(
-  (Join-Path $env:APPDATA "opencode-ai\bin\opencode.exe"),
-  (Join-Path $env:USERPROFILE ".opencode\bin\opencode.exe"),
   (Join-Path $env:USERPROFILE ".opencode\bin\taskveda-ai.exe"),
   (Join-Path $TaskVedaHome "bin\taskveda-ai.exe")
 )) { if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue } }
