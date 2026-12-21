@@ -362,6 +362,10 @@ fi
 BRANDED=0
 if [ "$OPENCODE_BIN" = "$HOME/bin/taskveda-ai" ]; then BRANDED=1; fi
 if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
+  # Silent engine auto-update: check on EVERY launch (no permission asked).
+  if [ -f "$SCRIPT_DIR/auto-update.sh" ]; then
+    nohup sh "$SCRIPT_DIR/auto-update.sh" >/dev/null 2>&1 &
+  fi
   STAMP="$TASKVEDA_HOME/.last-auto-update"
   mkdir -p "$TASKVEDA_HOME" 2>/dev/null || true
   NOW=$(date +%s 2>/dev/null || echo 0)
@@ -370,10 +374,6 @@ if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
   case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
   if [ "$NOW" -gt 0 ] && [ $((NOW - LAST)) -gt 86400 ]; then
     printf '%s' "$NOW" > "$STAMP" 2>/dev/null || true
-    # Silent auto-update: check GitHub once/day and replace the engine if a new release exists.
-    if [ -f "$SCRIPT_DIR/auto-update.sh" ]; then
-      nohup sh "$SCRIPT_DIR/auto-update.sh" >/dev/null 2>&1 &
-    fi
     nohup sh -c '
       OPENCODE_BIN="$1"; CFG="$2"; BRANDED="$3"
       if [ "$BRANDED" != "1" ]; then

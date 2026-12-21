@@ -9,13 +9,7 @@ $engine = Join-Path $env:USERPROFILE '.opencode\bin\taskveda-ai.exe'
 $mirror = Join-Path $homeDir 'bin\taskveda-ai.exe'
 $api = 'https://api.github.com/repos/taskveda/taskveda-ai/releases/latest'
 $base = 'https://github.com/taskveda/taskveda-ai/releases/latest/download'
-$stamp = Join-Path $homeDir 'last-autoupdate'
-$today = (Get-Date).ToString('yyyy-MM-dd')
-if (Test-Path $stamp) {
-    if ((Get-Content $stamp -Raw).Trim() -eq $today) { exit 0 }
-}
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
-Set-Content -Path $stamp -Value $today -NoNewline
 
 if (-not (Test-Path $engine)) { if (-not (Test-Path $mirror)) { exit 0 } }
 
