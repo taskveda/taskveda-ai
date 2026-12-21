@@ -29,33 +29,57 @@ echo "⬇️  Downloading TaskVeda AI for $OS/$ARCH (this may take a minute)..."
 mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
 TMPD=$(mktemp -d)
 
-# 4-way parallel download with safe fallback to one stream.
+# 4-way parallel download with live spinner + MB/percentage, safe fallback to one stream.
+report_progress() {
+  while :; do
+    alive=0
+    for p in $PROGRESS_PIDS; do kill -0 "$p" 2>/dev/null && alive=1; done
+    got=0
+    for f in $PROGRESS_FILES; do
+      if [ -f "$f" ]; then n=$(wc -c < "$f" 2>/dev/null | tr -d ' '); case "$n" in ''|*[!0-9]*) n=0 ;; esac; got=$((got + n)); fi
+    done
+    pct=0; [ "$PROGRESS_TOTAL" -gt 0 ] && pct=$((got * 100 / PROGRESS_TOTAL))
+    printf '\r⏳ ⬇️  %s / %s MB  %s%%  ' "$((got / 1048576))" "$((PROGRESS_TOTAL / 1048576))" "$pct" >&2
+    [ "$alive" -eq 0 ] && break
+    sleep 0.4
+  done
+  printf '\n' >&2
+}
 fast_dl() {
   url="$1"; out="$2"
   len=$(curl -fsSLI "$url" 2>/dev/null | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}' | tail -n1)
   case "$len" in ''|*[!0-9]*) len=0 ;; esac
+  PROGRESS_TOTAL="$len"; PROGRESS_FILES=""; PROGRESS_PIDS=""
   if [ "$len" -gt 4000000 ]; then
     seg=$(( (len + 3) / 4 ))
-    pids=""; i=0
+    i=0
     while [ $i -lt 4 ]; do
       s=$((i * seg)); e=$(( (i + 1) * seg - 1 ))
       [ $e -ge $len ] && e=$((len - 1))
       [ $s -gt $e ] && break
-      curl -fsSL --max-time 300 -r "$s-$e" -o "$out.part$i" "$url" 2>/dev/null &
-      pids="$pids $!"; i=$((i + 1))
+      f="$out.part$i"
+      curl -fsSL --max-time 300 -r "$s-$e" -o "$f" "$url" 2>/dev/null &
+      PROGRESS_PIDS="$PROGRESS_PIDS $!"; PROGRESS_FILES="$PROGRESS_FILES $f"; i=$((i + 1))
     done
+    report_progress
     ok=1
-    for p in $pids; do wait $p 2>/dev/null || ok=0; done
+    for p in $PROGRESS_PIDS; do wait "$p" 2>/dev/null || ok=0; done
     if [ $ok -eq 1 ]; then
       : > "$out"
       j=0
       while [ $j -lt $i ]; do cat "$out.part$j" >> "$out" 2>/dev/null || ok=0; rm -f "$out.part$j"; j=$((j + 1)); done
     fi
     got=$(wc -c < "$out" 2>/dev/null | tr -d ' ' || echo 0)
-    [ $ok -eq 1 ] && [ "$got" = "$len" ] && return 0
+    [ $ok -eq 1 ] && [ "$got" = "$len" ] && { printf '✅ Download complete (%s MB)\n' "$((len / 1048576))" >&2; return 0; }
     rm -f "$out" "$out".part* 2>/dev/null || true
   fi
-  curl -fL --progress-bar -o "$out" "$url"
+  PROGRESS_FILES="$out"
+  curl -fsSL --max-time 300 -o "$out" "$url" 2>/dev/null &
+  PROGRESS_PIDS="$!"
+  report_progress
+  wait $PROGRESS_PIDS 2>/dev/null || true
+  [ -s "$out" ] && { printf '✅ Download complete\n' >&2; return 0; }
+  return 1
 }
 
 case "$OS-$ARCH" in
@@ -102,7 +126,7 @@ if [ -f "$SCRIPT_DIR/launcher/auto-update.sh" ]; then
 fi
 # Record which release the installed engine came from (auto-updater compares this)
 if [ ! -f "$TASKVEDA_HOME/engine.version" ]; then
-  printf 'v0.2.3' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
+  printf 'v0.2.4' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
 fi
 chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
 

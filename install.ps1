@@ -28,7 +28,7 @@ try {
     $bits = Get-Command Start-BitsTransfer -ErrorAction SilentlyContinue
     $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
     if ($curl) {
-        # Fast foreground download in 4 parallel parts (safe fallback to single stream).
+        # Fast download in 4 parallel parts with a live spinner + MB/percentage.
         $parts = @()
         $len = 0
         try {
@@ -37,19 +37,38 @@ try {
                 if ($line -match '(?i)^content-length:\s*(\d+)') { $len = [int64]$Matches[1] }
             }
         } catch {}
+        $procs = @()
+        $watch = @()
         if ($len -gt 4000000) {
             $seg = [int64][math]::Ceiling($len / 4)
-            $procs = @()
             for ($i = 0; $i -lt 4; $i++) {
                 $start = $i * $seg
                 $end = [math]::Min((($i + 1) * $seg) - 1, $len - 1)
                 if ($start -gt $end) { continue }
                 $part = "$zipPath.part$i"
-                $parts += $part
+                $parts += $part; $watch += $part
                 $procs += Start-Process -FilePath $curl.Source -ArgumentList @('-fsSL','--max-time','300','-r',"$start-$end",'-o',$part,$url) -PassThru -NoNewWindow
             }
-            $procs | Wait-Process -ErrorAction SilentlyContinue
-            $ok = $true
+        } else {
+            $watch += $zipPath
+            $procs += Start-Process -FilePath $curl.Source -ArgumentList @('-fsSL','--max-time','300','-o',$zipPath,$url) -PassThru -NoNewWindow
+        }
+        while ($true) {
+            $got = [int64]0
+            foreach ($f in $watch) { if (Test-Path $f) { $got += (Get-Item $f).Length } }
+            $pct = 0
+            if ($len -gt 0) { $pct = [int][math]::Floor($got * 100 / $len) }
+            $mb = [math]::Floor($got / 1MB); $tmb = [math]::Floor($len / 1MB)
+            Write-Host -NoNewline ("`r⏳ ⬇️  {0} / {1} MB  {2}%  " -f $mb, $tmb, $pct)
+            $running = @($procs | Where-Object { -not $_.HasExited })
+            if ($running.Count -eq 0) { break }
+            Start-Sleep -Milliseconds 400
+        }
+        $procs | Wait-Process -ErrorAction SilentlyContinue
+        Write-Host ""
+        $ok = $true
+        if ($parts.Count -gt 0) {
+            $seg = [int64][math]::Ceiling($len / 4)
             for ($i = 0; $i -lt $parts.Count; $i++) {
                 $want = [math]::Min((($i + 1) * $seg), $len) - ($i * $seg)
                 if (-not (Test-Path $parts[$i]) -or (Get-Item $parts[$i]).Length -ne $want) { $ok = $false }
@@ -57,8 +76,7 @@ try {
             if ($ok) {
                 $fs = [IO.File]::Create($zipPath)
                 foreach ($part in $parts) {
-                    $in = [IO.File]::OpenRead($part)
-                    $in.CopyTo($fs); $in.Close()
+                    $in = [IO.File]::OpenRead($part); $in.CopyTo($fs); $in.Close()
                     Remove-Item $part -Force -ErrorAction SilentlyContinue
                 }
                 $fs.Close()
@@ -67,10 +85,11 @@ try {
                 & $curl.Source -fL --progress-bar -o $zipPath $url
                 if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
             }
-        } else {
+        } elseif (-not (Test-Path $zipPath)) {
             & $curl.Source -fL --progress-bar -o $zipPath $url
             if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
         }
+        Write-Host "✅ Download complete ($([math]::Floor((Get-Item $zipPath).Length / 1MB)) MB)"
     } elseif ($bits) {
         Import-Module BitsTransfer -ErrorAction SilentlyContinue
         Start-BitsTransfer -Source $url -Destination $zipPath -DisplayName "TaskVeda AI" -Description "Downloading TaskVeda AI..."
@@ -115,7 +134,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.3" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.4" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session
