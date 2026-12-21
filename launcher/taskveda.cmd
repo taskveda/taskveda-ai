@@ -2,7 +2,7 @@
 rem TaskVeda AI launcher (Windows) - TaskVeda-branded coding agent, isolated setup.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI elsewhere.
 setlocal
-set "TASKVEDA_AI_VERSION=0.1.7"
+set "TASKVEDA_AI_VERSION=0.1.8"
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
 set "XDG_CONFIG_HOME=%TASKVEDA_AI_HOME%\config-home"
 set "XDG_DATA_HOME=%TASKVEDA_AI_HOME%\data-home"
@@ -15,6 +15,9 @@ if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe" set "TV_BINARY=%TASKVEDA_AI_HO
 if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
 set "BRANDED=0"
 if defined TV_BINARY set "BRANDED=1"
+
+rem Silent auto-update: check GitHub once/day, no prompts, never touches OpenCode.
+if exist "%~dp0auto-update.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
 
 if "%~1"=="--version" goto :version
 if "%~1"=="-v" goto :version

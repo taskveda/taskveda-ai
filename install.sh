@@ -62,9 +62,18 @@ cp "$CONFIG_SRC/config.jsonc" "$TASKVEDA_HOME/config-home/opencode/opencode.json
 cp "$CONFIG_SRC/cli.json" "$TASKVEDA_HOME/config-home/opencode/cli.json"
 cp "$CONFIG_SRC/license.required" "$TASKVEDA_HOME/license.required"
 
-# 3) Install launcher (both bin folders, so it is found whichever is on PATH)
+# 3) Install launcher + silent updater (both bin folders, so it is found whichever is on PATH)
 cp "$LAUNCHER_SRC" "$BIN_DIR/taskveda"
 cp "$LAUNCHER_SRC" "$LOCAL_BIN/taskveda"
+if [ -f "$SCRIPT_DIR/launcher/auto-update.sh" ]; then
+  cp "$SCRIPT_DIR/launcher/auto-update.sh" "$BIN_DIR/auto-update.sh"
+  cp "$SCRIPT_DIR/launcher/auto-update.sh" "$LOCAL_BIN/auto-update.sh"
+  chmod +x "$BIN_DIR/auto-update.sh" "$LOCAL_BIN/auto-update.sh" 2>/dev/null || true
+fi
+# Record which release the installed engine came from (auto-updater compares this)
+if [ ! -f "$TASKVEDA_HOME/engine.version" ]; then
+  printf 'v0.1.8' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
+fi
 chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
 
 # 4) Make sure the bin folders are on PATH for future terminals (idempotent)

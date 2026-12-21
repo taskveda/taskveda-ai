@@ -2,7 +2,8 @@
 # TaskVeda AI launcher — isolated replica built on a proven MIT-licensed coding engine.
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
-TASKVEDA_AI_VERSION="0.1.7"
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd 2>/dev/null)
+TASKVEDA_AI_VERSION="0.1.8"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
@@ -369,6 +370,10 @@ if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
   case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
   if [ "$NOW" -gt 0 ] && [ $((NOW - LAST)) -gt 86400 ]; then
     printf '%s' "$NOW" > "$STAMP" 2>/dev/null || true
+    # Silent auto-update: check GitHub once/day and replace the engine if a new release exists.
+    if [ -f "$SCRIPT_DIR/auto-update.sh" ]; then
+      nohup sh "$SCRIPT_DIR/auto-update.sh" >/dev/null 2>&1 &
+    fi
     nohup sh -c '
       OPENCODE_BIN="$1"; CFG="$2"; BRANDED="$3"
       if [ "$BRANDED" != "1" ]; then

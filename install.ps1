@@ -66,8 +66,15 @@ Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\config.jsonc") (Join-Path $T
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\cli.json") (Join-Path $TaskVedaHome "config-home\opencode\cli.json") -Force
 Copy-Item (Join-Path $ScriptDir "config\taskveda-ai\license.required") (Join-Path $TaskVedaHome "license.required") -Force
 
-# 3) Install launcher
+# 3) Install launcher + silent updater
 Copy-Item (Join-Path $ScriptDir "launcher\taskveda.cmd") (Join-Path $BinDir "taskveda.cmd") -Force
+$updaterSrc = Join-Path $ScriptDir "launcher\auto-update.ps1"
+if (Test-Path $updaterSrc) {
+    Copy-Item $updaterSrc (Join-Path $BinDir "auto-update.ps1") -Force
+    Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
+}
+$versionFile = Join-Path $TaskVedaHome "engine.version"
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.1.8" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session
