@@ -1,0 +1,66 @@
+name: Debug Windows key prompt
+on:
+  workflow_dispatch:
+jobs:
+  windows-debug:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Simulate real user install flow
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          # exact user flow
+          irm https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile $env:TEMP\taskveda-ai.zip
+          Expand-Archive $env:TEMP\taskveda-ai.zip -DestinationPath $env:TEMP\taskveda-ai -Force
+          powershell -ExecutionPolicy Bypass -File $env:TEMP\taskveda-ai\install.ps1
+      - name: Check installed files
+        shell: powershell
+        run: |
+          Write-Host "=== taskveda home ==="
+          Get-ChildItem "$env:USERPROFILE\taskveda-ai" -Recurse -Name | Sort-Object
+          Write-Host "=== local bin ==="
+          Get-ChildItem "$env:USERPROFILE\.local\bin" -Name
+          Write-Host "=== opencode bin ==="
+          Get-ChildItem "$env:USERPROFILE\.opencode\bin" -Name
+          Write-Host "=== activate script exists ==="
+          Test-Path "$env:USERPROFILE\taskveda-ai\activate-license.ps1"
+          Write-Host "=== license.meta exists ==="
+          Test-Path "$env:USERPROFILE\taskveda-ai\license.meta"
+          Write-Host "=== engine.version ==="
+          Get-Content "$env:USERPROFILE\taskveda-ai\engine.version"
+      - name: Run taskveda.cmd with no key (should block)
+        shell: cmd
+        run: |
+          echo. | call "%USERPROFILE%\.local\bin\taskveda.cmd" run hi > "%RUNNER_TEMP%\nokey.log" 2>&1
+          set RC=%ERRORLEVEL%
+          echo EXITCODE=%RC%
+          type "%RUNNER_TEMP%\nokey.log"
+          if "%RC%"=="0" (
+            echo BUG: exited 0 without key
+            exit /b 1
+          )
+          findstr /C:"License key is required" "%RUNNER_TEMP%\nokey.log"
+          if errorlevel 1 (
+            echo BUG: did not ask for license key
+            exit /b 1
+          )
+          echo PASS: key was required
+      - name: Run engine exe directly (should this be gated?)
+        shell: cmd
+        run: |
+          echo === direct exe run ===
+          echo. | "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" --version > "%RUNNER_TEMP%\direct.log" 2>&1
+          set RC=%ERRORLEVEL%
+          echo DIRECT_EXIT=%RC%
+          type "%RUNNER_TEMP%\direct.log"
+      - name: Simulate missing activate-license.ps1 (old/broken install state)
+        shell: cmd
+        run: |
+          echo === simulate missing activate-license.ps1 ===
+          del "%USERPROFILE%\taskveda-ai\activate-license.ps1"
+          echo. | call "%USERPROFILE%\.local\bin\taskveda.cmd" run hi > "%RUNNER_TEMP%\missing.log" 2>&1
+          set RC=%ERRORLEVEL%
+          echo MISSING_EXIT=%RC%
+          type "%RUNNER_TEMP%\missing.log"
