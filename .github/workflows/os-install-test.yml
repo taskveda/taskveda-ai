@@ -1,0 +1,115 @@
+name: OS install test
+
+on:
+  workflow_dispatch:
+    inputs:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/os-install-test.yml"
+      - "install.sh"
+      - "install.ps1"
+      - "launcher/**"
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Download installer ZIP from taskveda.in
+        run: |
+          mkdir -p "$RUNNER_TEMP/tv"
+          curl -fsSL --retry 2 -o "$RUNNER_TEMP/tv/taskveda-ai.zip" \
+            -w "ZIP: http=%{http_code} bytes=%{size_download} time=%{time_total}s speed=%{speed_download}B/s\n" \
+            https://www.taskveda.in/downloads/taskveda-ai.zip
+          unzip -q "$RUNNER_TEMP/tv/taskveda-ai.zip" -d "$RUNNER_TEMP/tv/src"
+      - name: Run install.sh
+        run: |
+          cd "$RUNNER_TEMP/tv/src"
+          start=$(date +%s)
+          sh install.sh 2>&1 | tee "$RUNNER_TEMP/install.log"
+          echo "INSTALL_SECONDS=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+      - name: Verify install and no-key gate
+        run: |
+          set -e
+          "$HOME/bin/taskveda" --version
+          ls -lh "$HOME/bin/taskveda-ai"
+          cat "$HOME/taskveda-ai/engine.version"; echo
+          set +e
+          "$HOME/bin/taskveda" run "hi" </dev/null >"$RUNNER_TEMP/nokey.log" 2>&1
+          code=$?
+          set -e
+          echo "nokey exit=$code"
+          cat "$RUNNER_TEMP/nokey.log"
+          test "$code" -ne 0
+          grep -q "License key is required" "$RUNNER_TEMP/nokey.log"
+      - name: Run free model with license key
+        env:
+          TASKVEDA_LICENSE_KEY: ${{ secrets.QA_TRIAL_KEY }}
+        run: |
+          set -e
+          "$HOME/bin/taskveda" run --model opencode/iceman-free "Reply with exactly: LINUX_QA_OK" >"$RUNNER_TEMP/run.log" 2>&1 || { cat "$RUNNER_TEMP/run.log"; exit 1; }
+          cat "$RUNNER_TEMP/run.log"
+          grep -q "LINUX_QA_OK" "$RUNNER_TEMP/run.log"
+      - name: Auto-update no-op check (already on latest)
+        run: |
+          set -e
+          sh "$HOME/bin/auto-update.sh"
+          cat "$HOME/taskveda-ai/engine.version"; echo
+          "$HOME/bin/taskveda" --version
+
+  windows:
+    name: Windows (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Download installer ZIP (PowerShell 5.1)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          $dir = Join-Path $env:RUNNER_TEMP 'tv'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $sw = [Diagnostics.Stopwatch]::StartNew()
+          Invoke-WebRequest -Uri 'https://www.taskveda.in/downloads/taskveda-ai.zip' -OutFile (Join-Path $dir 'taskveda-ai.zip') -UseBasicParsing
+          $sw.Stop()
+          Write-Host "ZIP_SECONDS=$([math]::Round($sw.Elapsed.TotalSeconds,2))"
+          Expand-Archive -Path (Join-Path $dir 'taskveda-ai.zip') -DestinationPath (Join-Path $dir 'src') -Force
+      - name: Run install.ps1 (Windows PowerShell 5.1)
+        shell: cmd
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\tv\src\install.ps1" > "%RUNNER_TEMP%\install.log" 2>&1
+          set RC=%ERRORLEVEL%
+          type "%RUNNER_TEMP%\install.log"
+          exit /b %RC%
+      - name: Verify install and no-key gate
+        shell: cmd
+        run: |
+          "%USERPROFILE%\.local\bin\taskveda.cmd" --version
+          if errorlevel 1 exit /b 1
+          dir "%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
+          if errorlevel 1 exit /b 1
+          type "%USERPROFILE%\taskveda-ai\engine.version"
+          echo.
+          echo. | "%USERPROFILE%\.local\bin\taskveda.cmd" run hi > "%RUNNER_TEMP%\nokey.log" 2>&1
+          set RC=%ERRORLEVEL%
+          type "%RUNNER_TEMP%\nokey.log"
+          if "%RC%"=="0" exit /b 1
+          findstr /C:"License key is required" "%RUNNER_TEMP%\nokey.log"
+      - name: Run free model with license key
+        shell: cmd
+        env:
+          TASKVEDA_LICENSE_KEY: ${{ secrets.QA_TRIAL_KEY }}
+        run: |
+          "%USERPROFILE%\.local\bin\taskveda.cmd" run --model opencode/iceman-free "Reply with exactly: WIN_QA_OK" > "%RUNNER_TEMP%\run.log" 2>&1
+          set RC=%ERRORLEVEL%
+          type "%RUNNER_TEMP%\run.log"
+          if not "%RC%"=="0" exit /b 1
+          findstr /C:"WIN_QA_OK" "%RUNNER_TEMP%\run.log"
