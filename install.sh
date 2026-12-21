@@ -126,7 +126,7 @@ if [ -f "$SCRIPT_DIR/launcher/auto-update.sh" ]; then
 fi
 # Record which release the installed engine came from (auto-updater compares this)
 if [ ! -f "$TASKVEDA_HOME/engine.version" ]; then
-  printf 'v0.2.6' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
+  printf 'v0.2.7' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
 fi
 chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
 

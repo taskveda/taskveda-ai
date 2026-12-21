@@ -2,7 +2,7 @@
 rem TaskVeda AI launcher (Windows) - TaskVeda-branded coding agent, isolated setup.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI elsewhere.
 setlocal
-set "TASKVEDA_AI_VERSION=0.2.6"
+set "TASKVEDA_AI_VERSION=0.2.7"
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
 set "XDG_CONFIG_HOME=%TASKVEDA_AI_HOME%\config-home"
 set "XDG_DATA_HOME=%TASKVEDA_AI_HOME%\data-home"
@@ -35,10 +35,17 @@ if "%~1"=="license" goto :license
 if "%~1"=="activate" goto :license
 if "%~1"=="update" goto :update
 
-if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\activate-license.ps1"
-  if errorlevel 1 exit /b 1
+set "TV_ACT="
+if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" set "TV_ACT=%TASKVEDA_AI_HOME%\activate-license.ps1"
+if not defined TV_ACT if exist "%~dp0activate-license.ps1" set "TV_ACT=%~dp0activate-license.ps1"
+if not defined TV_ACT if exist "%USERPROFILE%\.local\bin\activate-license.ps1" set "TV_ACT=%USERPROFILE%\.local\bin\activate-license.ps1"
+if not defined TV_ACT (
+  echo TaskVeda AI license check is missing. Fix: re-run the TaskVeda AI installer. 1>&2
+  echo Mail support@taskveda.in or text +91 99663 67583 1>&2
+  exit /b 1
 )
+powershell -NoProfile -ExecutionPolicy Bypass -File "%TV_ACT%"
+if errorlevel 1 exit /b 1
 
 if "%~1"=="mcp" goto :mcp
 if defined TV_BINARY goto :run_branded
@@ -77,8 +84,12 @@ exit /b %ERRORLEVEL%
 :license
 echo TaskVeda AI - license activation
 echo.
-if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\activate-license.ps1" force
+set "TV_ACT="
+if exist "%TASKVEDA_AI_HOME%\activate-license.ps1" set "TV_ACT=%TASKVEDA_AI_HOME%\activate-license.ps1"
+if not defined TV_ACT if exist "%~dp0activate-license.ps1" set "TV_ACT=%~dp0activate-license.ps1"
+if not defined TV_ACT if exist "%USERPROFILE%\.local\bin\activate-license.ps1" set "TV_ACT=%USERPROFILE%\.local\bin\activate-license.ps1"
+if defined TV_ACT (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%TV_ACT%" force
   if errorlevel 1 exit /b 1
   echo Your access is now active. Run: taskveda
   exit /b 0

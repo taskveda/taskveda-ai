@@ -60,8 +60,8 @@ try {
         foreach ($f in @('taskveda.cmd','auto-update.ps1','activate-license.ps1')) {
             $src = Join-Path $lstage "launcher\$f"
             if (Test-Path $src) {
-                if (Test-Path (Join-Path $binDir $f)) { Copy-Item $src (Join-Path $binDir $f) -Force }
-                if (Test-Path (Join-Path $homeDir $f)) { Copy-Item $src (Join-Path $homeDir $f) -Force }
+                if (Test-Path $binDir) { Copy-Item $src (Join-Path $binDir $f) -Force }
+                if (Test-Path $homeDir) { Copy-Item $src (Join-Path $homeDir $f) -Force }
             }
         }
         Remove-Item $lzip -Force -ErrorAction SilentlyContinue
