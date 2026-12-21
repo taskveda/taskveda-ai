@@ -22,8 +22,8 @@ OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
 BASE="https://github.com/taskveda/taskveda-ai/releases/latest/download"
 
-# Remove old Bun-based engines that could crash
-rm -f "$HOME/.opencode/bin/opencode" "$HOME/bin/taskveda-ai" 2>/dev/null || true
+# Remove old Bun-based TaskVeda engines that could crash (do NOT delete user's opencode)
+rm -f "$HOME/bin/taskveda-ai" "$HOME/.opencode/bin/taskveda-ai" 2>/dev/null || true
 
 echo "⬇️  Downloading TaskVeda AI for $OS/$ARCH (this may take a minute)..."
 mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
