@@ -1,4 +1,4 @@
-# TaskVeda AI installer (Windows / PowerShell)
+﻿# TaskVeda AI installer (Windows / PowerShell)
 # Installs the launcher, copies the TaskVeda config into isolated folders,
 # and adds the launcher folder to your PATH so you can just type: taskveda
 $ErrorActionPreference = "Stop"
@@ -6,7 +6,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $TaskVedaHome = Join-Path $env:USERPROFILE "taskveda-ai"
 $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
-Write-Host "🚀 Installing TaskVeda AI..."
+Write-Host " Installing TaskVeda AI..."
 
 # 1) Remove old TaskVeda/Bun engines that could crash (do NOT delete user's opencode)
 foreach ($p in @(
@@ -21,7 +21,7 @@ $runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
 New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "bin") | Out-Null
 $taskvedaExe = Join-Path $runtimeDir "taskveda-ai.exe"
-Write-Host "⬇️  Downloading TaskVeda AI (this may take a minute)..."
+Write-Host "  Downloading TaskVeda AI (this may take a minute)..."
 try {
     $zipPath = Join-Path $env:TEMP "taskveda-ai-runtime.zip"
     $url = "https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai-windows-x64.zip"
@@ -59,7 +59,7 @@ try {
             $pct = 0
             if ($len -gt 0) { $pct = [int][math]::Floor($got * 100 / $len) }
             $mb = [math]::Floor($got / 1MB); $tmb = [math]::Floor($len / 1MB)
-            Write-Host -NoNewline ("`r⏳ ⬇️  {0} / {1} MB  {2}%  " -f $mb, $tmb, $pct)
+            Write-Host -NoNewline ("`r   {0} / {1} MB  {2}%  " -f $mb, $tmb, $pct)
             $running = @($procs | Where-Object { -not $_.HasExited })
             if ($running.Count -eq 0) { break }
             Start-Sleep -Milliseconds 400
@@ -89,7 +89,7 @@ try {
             & $curl.Source -fL --progress-bar -o $zipPath $url
             if ($LASTEXITCODE -ne 0) { throw "curl download failed" }
         }
-        Write-Host "✅ Download complete ($([math]::Floor((Get-Item $zipPath).Length / 1MB)) MB)"
+        Write-Host "OK -  Download complete ($([math]::Floor((Get-Item $zipPath).Length / 1MB)) MB)"
     } elseif ($bits) {
         Import-Module BitsTransfer -ErrorAction SilentlyContinue
         Start-BitsTransfer -Source $url -Destination $zipPath -DisplayName "TaskVeda AI" -Description "Downloading TaskVeda AI..."
@@ -119,15 +119,15 @@ try {
         }
     }
     if (-not $installed) {
-        Write-Host "⚠ Engine is in use. Close TaskVeda AI — the update will apply on next start."
+        Write-Host "WARNING:  Engine is in use. Close TaskVeda AI - the update will apply on next start."
     }
     Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
     Set-Content -Path (Join-Path $runtimeDir ".taskveda-runtime") -Value "taskveda-ai-node" -NoNewline
-    Write-Host "✅ TaskVeda AI runtime ready."
+    Write-Host "OK -  TaskVeda AI runtime ready."
 } catch {
     try { $ProgressPreference = $prev } catch {}
-    Write-Host "❌ Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
+    Write-Host "ERROR:  Could not complete TaskVeda AI setup automatically. Please check your internet connection and re-run this script."
     throw
 }
 
@@ -156,7 +156,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.5" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.6" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 
 # 4) Add the launcher folder to the user PATH (idempotent) + refresh this session
@@ -181,7 +181,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "🎉 Done. Open a NEW PowerShell window, then run:"
+Write-Host " Done. Open a NEW PowerShell window, then run:"
 Write-Host "  taskveda                                        # interactive coding agent"
 Write-Host '  taskveda run "Build me a study notes app"       # build something in one line'
 Write-Host ""

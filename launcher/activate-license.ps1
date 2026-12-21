@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $Support = 'Mail support@taskveda.in or text +91 99663 67583'
 $Endpoint = 'https://script.google.com/macros/s/AKfycbzPRkVv1zJ3x2iUfxojNP_wRNhjbtq6w1XzjrQuDesDdZBZXk7OjEcRV5-kqZboApo57g/exec'
 $homeDir = $env:TASKVEDA_AI_HOME
@@ -73,7 +73,7 @@ $key = ''
 if ($env:TASKVEDA_LICENSE_KEY) { $key = $env:TASKVEDA_LICENSE_KEY.Trim() }
 if (-not $key -and (Test-Path $keyFile)) { $key = (Get-Content $keyFile -Raw).Trim() }
 if (-not $key) {
-  Write-Host 'TaskVeda AI — activation required.'
+  Write-Host 'TaskVeda AI - activation required.'
   $key = Read-Host 'Enter your TaskVeda AI license key'
   $key = $key.Trim()
 }

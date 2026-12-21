@@ -1,4 +1,4 @@
-# TaskVeda AI silent auto-update (Windows).
+﻿# TaskVeda AI silent auto-update (Windows).
 # Checks the latest GitHub release and replaces the engine in the background.
 # No prompts, no permission asked. Fails silently if offline. Never touches OpenCode.
 $ErrorActionPreference = 'SilentlyContinue'
