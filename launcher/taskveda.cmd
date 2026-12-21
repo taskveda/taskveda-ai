@@ -16,8 +16,12 @@ if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFI
 set "BRANDED=0"
 if defined TV_BINARY set "BRANDED=1"
 
-rem Silent auto-update: check GitHub once/day, no prompts, never touches OpenCode.
-if exist "%~dp0auto-update.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
+rem Silent auto-update: check GitHub on every launch, no prompts, never touches OpenCode.
+if exist "%~dp0auto-update.ps1" (
+  start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
+) else if exist "%TASKVEDA_AI_HOME%\auto-update.ps1" (
+  start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\auto-update.ps1" >nul 2>&1
+)
 
 if "%~1"=="--version" goto :version
 if "%~1"=="-v" goto :version
