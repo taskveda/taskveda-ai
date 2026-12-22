@@ -3,9 +3,10 @@
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd 2>/dev/null)
-TASKVEDA_AI_VERSION="0.2.7"
+TASKVEDA_AI_VERSION="0.2.8"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
+export TASKVEDA_AI_HOME="$TASKVEDA_HOME"
 export XDG_CONFIG_HOME="$TASKVEDA_HOME/config-home"
 export XDG_DATA_HOME="$TASKVEDA_HOME/data-home"
 export XDG_CACHE_HOME="$TASKVEDA_HOME/cache-home"
