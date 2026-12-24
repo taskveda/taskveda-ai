@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="TaskVeda AI" src="./docs/social-preview.png" width="900">
+  <img alt="TaskVeda AI" src="./docs/github-light.png" width="900">
 </p>
 
 # TaskVeda AI
