@@ -1,15 +1,30 @@
+<p align="center">
+  <img alt="TaskVeda AI" src="./docs/social-preview.png" width="900">
+</p>
+
 # TaskVeda AI
 
-**The coding agent built for students by TaskVeda.**
+<p align="center"><strong>The coding agent built for students by TaskVeda.</strong></p>
 
-TaskVeda AI is TaskVeda’s own student-ready coding agent for building real projects with AI. It comes pre-configured for learning, free models, one-command setup, and a clean isolated setup that works on your laptop.
+<p align="center">
+  <a href="#run-it-in-2-minutes"><img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-1F6FEB?labelColor=0A1F2C"></a>
+  <a href="https://github.com/taskveda/taskveda-ai/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/taskveda/taskveda-ai?color=FF6B2C&labelColor=0A1F2C"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-1F6FEB?labelColor=0A1F2C"></a>
+  <a href="https://github.com/taskveda/taskveda-ai/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/taskveda/taskveda-ai?style=flat&color=FF6B2C&labelColor=0A1F2C&logo=github"></a>
+</p>
+
+<p align="center">
+TaskVeda AI is TaskVeda’s own student-ready coding agent for building real projects with AI.<br/>
+Pre-configured for learning, free models, one-command setup, and a clean isolated setup that works on your laptop.
+</p>
+
+<p align="center">
+  <a href="https://github.com/taskveda/taskveda-ai/releases/latest"><strong>⬇️ Download latest release</strong></a> ·
+  Command: <code>taskveda</code> ·
+  Built by <a href="https://www.taskveda.in">TaskVeda</a>
+</p>
 
 Built for the TaskVeda 45-day AI accelerator — so students can go from idea to working project fast.
-
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue)](#run-it-in-2-minutes)
-[![Release](https://img.shields.io/github/v/release/taskveda/taskveda-ai)](https://github.com/taskveda/taskveda-ai/releases/latest)
-
-**⬇️ Download:** [TaskVeda AI (latest release)](https://github.com/taskveda/taskveda-ai/releases/latest) · Command: `taskveda` · Built by [TaskVeda](https://www.taskveda.in)
 
 ## What you get
 
@@ -241,6 +256,23 @@ This repo is the source of truth for the TaskVeda AI student setup. When giving 
 - Free default model: `openrouter/deepseek-v4.1-flash-free` (TaskVeda AI default)
 - Students can switch models with `/models` and add keys with `/connect`
 - Sample project: `examples/study-notes-app/` (offline, no build step)
+
+## Star History
+
+If TaskVeda AI helped you build, a ⭐ helps more students find it.
+
+<a href="https://star-history.com/#taskveda/taskveda-ai&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=taskveda/taskveda-ai&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=taskveda/taskveda-ai&type=Date">
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=taskveda/taskveda-ai&type=Date" width="600">
+  </picture>
+</a>
+
+## License
+
+- [LICENSE](LICENSE) — third-party license notices
+- [LICENSE-TASKVEDA.md](LICENSE-TASKVEDA.md) — TaskVeda license
 
 ## Built by TaskVeda
 
