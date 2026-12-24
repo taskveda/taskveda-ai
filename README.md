@@ -26,6 +26,10 @@ Pre-configured for learning, free models, one-command setup, and a clean isolate
 
 Built for the TaskVeda 45-day AI accelerator — so students can go from idea to working project fast.
 
+<p align="center">
+  <img src="./docs/taskveda-intro.gif" alt="TaskVeda AI demo" width="900">
+</p>
+
 ## What you get
 
 - **TaskVeda license access** — activate once with your TaskVeda AI key, then use TaskVeda AI on your device.
