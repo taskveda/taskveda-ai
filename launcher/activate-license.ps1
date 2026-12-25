@@ -85,7 +85,7 @@ $keyHashCheck = [BitConverter]::ToString($hashBytesCheck).Replace('-', '').ToLow
 $trialUsed = Join-Path $homeDir 'trial.used'
 if (Test-Path $trialUsed) {
   if ((Get-Content $trialUsed) -contains $keyHashCheck) {
-    Write-Host 'This 7-day TaskVeda AI access has already been used on this laptop.'
+    Write-Host 'This TaskVeda AI trial access has already been used on this laptop.'
     Write-Host $Support
     exit 1
   }

@@ -3,7 +3,7 @@
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd 2>/dev/null)
-TASKVEDA_AI_VERSION="0.2.9"
+TASKVEDA_AI_VERSION="0.2.10"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export TASKVEDA_AI_HOME="$TASKVEDA_HOME"
@@ -99,7 +99,10 @@ try:
  ok = did and d.get('status')=='active'
  if ok and exp:
   try:
-   if datetime.date.today() > datetime.date.fromisoformat(exp[:10]): ok=False
+   import datetime as _dt
+   e = _dt.datetime.fromisoformat(exp.replace('Z','+00:00'))
+   if e.tzinfo is None: e = e.replace(tzinfo=_dt.timezone.utc)
+   if _dt.datetime.now(_dt.timezone.utc) >= e: ok=False
   except Exception: pass
  if ok:
   print(d.get('key_hash','')+'\t'+d.get('role','')+'\t'+exp)
@@ -185,7 +188,7 @@ if [ "$ACTIVATED" != "1" ]; then
   TRIAL_USED="$TASKVEDA_HOME/trial.used"
   KH=$(printf '%s' "$LICENSE_KEY" | python3 -c "import sys,hashlib;print(hashlib.sha256(sys.stdin.read().strip().encode()).hexdigest())" 2>/dev/null || true)
   if [ -n "$KH" ] && [ -f "$TRIAL_USED" ] && grep -qx "$KH" "$TRIAL_USED" 2>/dev/null; then
-    echo "This 7-day TaskVeda AI access has already been used on this laptop." >&2
+    echo "This TaskVeda AI trial access has already been used on this laptop." >&2
     echo "$SUPPORT" >&2
     exit 1
   fi
@@ -349,6 +352,21 @@ key=hashlib.sha256(('TVAI::'+did+'::taskveda').encode()).digest()
 enc=bytes(b ^ key[i % len(key)] for i,b in enumerate(raw))
 open(os.environ['LICENSE_FILE'],'wb').write(base64.b64encode(enc))
 json.dump({'status':'active','device_id':did,'key_hash':d.get('key_hash',''),'role':d.get('role',''),'name':d.get('name',''),'expires_at':exp,'last_check':int(time.time())},open(os.environ['META_FILE'],'w'))
+" 2>/dev/null || true
+    # Remember trial keys used on this laptop (also when changed via `taskveda license`).
+    KH_LICENSE=$(printf '%s' "$NEW_KEY" | python3 -c "import sys,hashlib;print(hashlib.sha256(sys.stdin.read().strip().encode()).hexdigest())" 2>/dev/null || true)
+    TRIAL_USED="$TASKVEDA_HOME/trial.used"
+    printf '%s' "$RESP" | TRIAL_USED="$TRIAL_USED" KH="$KH_LICENSE" python3 -c "
+import sys,json,os
+try:
+ d=json.load(sys.stdin)
+ if d.get('role')=='trial':
+  kh=os.environ.get('KH','')
+  p=os.environ['TRIAL_USED']
+  lines=open(p).read().splitlines() if os.path.exists(p) else []
+  if kh and kh not in lines:
+   open(p,'a').write(kh+'\n')
+except Exception: pass
 " 2>/dev/null || true
     echo "TaskVeda AI activated on this device."
     echo "Your access is now active. Run: taskveda"
