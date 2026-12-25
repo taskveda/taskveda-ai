@@ -106,19 +106,10 @@ if (-not $key) {
 }
 if (-not $key) { Write-Host 'License key is required.'; Write-Host $Support; exit 1 }
 
-# One 7-day trial per laptop: block re-entering a trial key already used here.
+# Trial reuse record (server is authoritative; local record is for offline hint).
 $hashBytesCheck = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($key))
 $keyHashCheck = [BitConverter]::ToString($hashBytesCheck).Replace('-', '').ToLower()
 $trialUsed = Join-Path $homeDir 'trial.used'
-if (Test-Path $trialUsed) {
-  if ((Get-Content $trialUsed) -contains $keyHashCheck) {
-    Write-Host ''
-    Write-Host 'Your free TaskVeda AI trial has already been used on this laptop.'
-    Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
-    Write-Host $Support
-    exit 1
-  }
-}
 
 $hint = "$env:OS|$([Environment]::OSVersion.VersionString)|$env:COMPUTERNAME"
 $hint = $hint.Substring(0, [Math]::Min(120, $hint.Length))

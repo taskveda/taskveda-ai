@@ -244,16 +244,9 @@ if [ "$ACTIVATED" != "1" ]; then
     echo "$SUPPORT" >&2
     exit 1
   fi
-  # One 7-day trial per laptop: block re-entering a trial key already used here.
+  # Trial reuse record (server is authoritative; local record is for offline hint).
   TRIAL_USED="$TASKVEDA_HOME/trial.used"
   KH=$(printf '%s' "$LICENSE_KEY" | python3 -c "import sys,hashlib;print(hashlib.sha256(sys.stdin.read().strip().encode()).hexdigest())" 2>/dev/null || true)
-  if [ -n "$KH" ] && [ -f "$TRIAL_USED" ] && grep -qx "$KH" "$TRIAL_USED" 2>/dev/null; then
-    echo "" >&2
-    echo "Your free TaskVeda AI trial has already been used on this laptop." >&2
-    echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
-    echo "$SUPPORT" >&2
-    exit 1
-  fi
   MACHINE_HINT=$( (uname -s; echo '|'; uname -m; echo '|'; hostname) 2>/dev/null | tr -d '\n' | cut -c1-120 )
   LICENSE_NAME="${TASKVEDA_LICENSE_NAME:-}"
   post_activate() {
