@@ -18,14 +18,12 @@ if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFI
 set "BRANDED=0"
 if defined TV_BINARY set "BRANDED=1"
 
-rem Silent auto-update BEFORE the license gate: run synchronously so the latest
-rem launcher, engine and license endpoint are active on this very launch and the
-rem update is never killed when the window closes. Never touches OpenCode.
+rem Silent auto-update (background, once-per-day stamp handled inside script) — no startup lag.
 if not defined TASKVEDA_NO_AUTOUPDATE (
   if exist "%~dp0auto-update.ps1" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
+    start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0auto-update.ps1" >nul 2>&1
   ) else if exist "%TASKVEDA_AI_HOME%\auto-update.ps1" (
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\auto-update.ps1" >nul 2>&1
+    start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%TASKVEDA_AI_HOME%\auto-update.ps1" >nul 2>&1
   )
 )
 

@@ -66,17 +66,21 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ] || [ "${1:-}" = "help" ]; then
   exit 0
 fi
 
-# Silent auto-update BEFORE the license gate: the latest launcher, engine and
-# license endpoint are active on this very launch (no prompts, never touches OpenCode).
-# Running synchronously prevents the update from being killed when a one-shot
-# command exits or the terminal is closed right away.
+# Silent auto-update (once per day, in background) — never blocks or lags startup.
 if [ "${TASKVEDA_NO_AUTOUPDATE:-}" != "1" ]; then
-  for c in "$SCRIPT_DIR/auto-update.sh" "$HOME/bin/auto-update.sh" "$HOME/.local/bin/auto-update.sh" "$TASKVEDA_HOME/auto-update.sh"; do
-    if [ -f "$c" ]; then
-      sh "$c" >/dev/null 2>&1 || true
-      break
-    fi
-  done
+  _TV_STAMP="$TASKVEDA_HOME/.last-auto-update"
+  _TV_NOW=$(date +%s 2>/dev/null || echo 0)
+  _TV_LAST=0
+  if [ -f "$_TV_STAMP" ]; then _TV_LAST=$(cat "$_TV_STAMP" 2>/dev/null || echo 0); fi
+  case "$_TV_LAST" in ''|*[!0-9]*) _TV_LAST=0 ;; esac
+  if [ "$_TV_NOW" -gt 0 ] && [ $((_TV_NOW - _TV_LAST)) -gt 86400 ]; then
+    for c in "$SCRIPT_DIR/auto-update.sh" "$HOME/bin/auto-update.sh" "$HOME/.local/bin/auto-update.sh" "$TASKVEDA_HOME/auto-update.sh"; do
+      if [ -f "$c" ]; then
+        ( sh "$c" >/dev/null 2>&1 || true ) >/dev/null 2>&1 &
+        break
+      fi
+    done
+  fi
 fi
 
 # License gate — server-checked keys. The endpoint is public (useless without a key).
