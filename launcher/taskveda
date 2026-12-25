@@ -141,6 +141,17 @@ except Exception: pass
       fi
       rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
       ;;
+    *$'\t'*)
+      # Backward compat: old launcher format was key_hash<TAB>role<TAB>expires
+      KEY_HASH=$(printf '%s' "$META" | cut -f1)
+      ROLE=$(printf '%s' "$META" | cut -f2)
+      EXPIRES=$(printf '%s' "$META" | cut -f3)
+      if [ -n "$KEY_HASH" ]; then
+        ACTIVATED=1
+      else
+        rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
+      fi
+      ;;
     *)
       rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
       ;;
