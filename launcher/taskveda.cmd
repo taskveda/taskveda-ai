@@ -2,7 +2,7 @@
 rem TaskVeda AI launcher (Windows) - TaskVeda-branded coding agent, isolated setup.
 rem Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI elsewhere.
 setlocal
-set "TASKVEDA_AI_VERSION=0.2.10"
+set "TASKVEDA_AI_VERSION=0.2.11"
 if not defined TASKVEDA_AI_HOME set "TASKVEDA_AI_HOME=%USERPROFILE%\taskveda-ai"
 set "XDG_CONFIG_HOME=%TASKVEDA_AI_HOME%\config-home"
 set "XDG_DATA_HOME=%TASKVEDA_AI_HOME%\data-home"
@@ -18,11 +18,15 @@ if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFI
 set "BRANDED=0"
 if defined TV_BINARY set "BRANDED=1"
 
-rem Silent auto-update: check GitHub on every launch, no prompts, never touches OpenCode.
-if exist "%~dp0auto-update.ps1" (
-  start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
-) else if exist "%TASKVEDA_AI_HOME%\auto-update.ps1" (
-  start "" /b powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\auto-update.ps1" >nul 2>&1
+rem Silent auto-update BEFORE the license gate: run synchronously so the latest
+rem launcher, engine and license endpoint are active on this very launch and the
+rem update is never killed when the window closes. Never touches OpenCode.
+if not defined TASKVEDA_NO_AUTOUPDATE (
+  if exist "%~dp0auto-update.ps1" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0auto-update.ps1" >nul 2>&1
+  ) else if exist "%TASKVEDA_AI_HOME%\auto-update.ps1" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%TASKVEDA_AI_HOME%\auto-update.ps1" >nul 2>&1
+  )
 )
 
 if "%~1"=="--version" goto :version

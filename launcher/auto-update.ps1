@@ -7,17 +7,31 @@ if (-not $homeDir) { $homeDir = Join-Path $env:USERPROFILE 'taskveda-ai' }
 $versionFile = Join-Path $homeDir 'engine.version'
 $engine = Join-Path $env:USERPROFILE '.opencode\bin\taskveda-ai.exe'
 $mirror = Join-Path $homeDir 'bin\taskveda-ai.exe'
-$api = 'https://api.github.com/repos/taskveda/taskveda-ai/releases/latest'
+$latest = 'https://github.com/taskveda/taskveda-ai/releases/latest'
 $base = 'https://github.com/taskveda/taskveda-ai/releases/latest/download'
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
 
 if (-not (Test-Path $engine)) { if (-not (Test-Path $mirror)) { exit 0 } }
 
+# Use the release redirect (github.com), NOT api.github.com: the API is limited to
+# 60 requests/hour per IP and silently fails for a whole batch on one college network.
 $remote = ''
-try {
-    $r = Invoke-RestMethod -Uri $api -TimeoutSec 10 -UseBasicParsing
-    $remote = [string]$r.tag_name
-} catch { exit 0 }
+$curl0 = Get-Command curl.exe -ErrorAction SilentlyContinue
+if ($curl0) {
+    $head = & $curl0.Source -sIL --connect-timeout 4 --max-time 12 $latest 2>$null
+    foreach ($line in $head) {
+        if ($line -match '(?i)tag/(v\d+\.\d+\.\d+)') { $remote = $Matches[1] }
+    }
+} else {
+    $loc = ''
+    try {
+        $r = Invoke-WebRequest -Uri $latest -Method Head -MaximumRedirection 0 -TimeoutSec 12 -UseBasicParsing -ErrorAction Stop
+        $loc = [string]$r.Headers['Location']
+    } catch {
+        try { $loc = [string]$_.Exception.Response.Headers['Location'] } catch {}
+    }
+    if ($loc -match '(?i)tag/(v\d+\.\d+\.\d+)') { $remote = $Matches[1] }
+}
 if ([string]::IsNullOrWhiteSpace($remote)) { exit 0 }
 $local = ''
 if (Test-Path $versionFile) { $local = (Get-Content $versionFile -Raw).Trim() }

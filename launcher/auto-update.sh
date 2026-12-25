@@ -6,14 +6,18 @@ set -u
 HOME_BASE="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 ENGINE="$HOME/bin/taskveda-ai"
 VERSION_FILE="$HOME_BASE/engine.version"
-API="https://api.github.com/repos/taskveda/taskveda-ai/releases/latest"
+LATEST="https://github.com/taskveda/taskveda-ai/releases/latest"
 BASE="https://github.com/taskveda/taskveda-ai/releases/latest/download"
 
 [ -x "$ENGINE" ] || exit 0
 
-REMOTE=$(curl -fsSL --max-time 10 "$API" | python3 -c 'import sys,json
-try: print(json.load(sys.stdin).get("tag_name",""))
-except Exception: print("")' 2>/dev/null) || exit 0
+# Use the release redirect (github.com), NOT api.github.com: the API is limited to
+# 60 requests/hour per IP and silently fails for a whole batch on one college network.
+REMOTE=$(curl -sIL --connect-timeout 4 --max-time 12 "$LATEST" 2>/dev/null \
+  | tr -d '\r' \
+  | awk 'tolower($1)=="location:"{print $2}' \
+  | grep -oE 'tag/v[0-9]+\.[0-9]+\.[0-9]+' \
+  | tail -n1 | sed 's|^tag/||' 2>/dev/null) || exit 0
 [ -n "$REMOTE" ] || exit 0
 LOCAL=$(cat "$VERSION_FILE" 2>/dev/null || echo "")
 [ "$REMOTE" = "$LOCAL" ] && exit 0
@@ -46,7 +50,12 @@ if curl -fsSL --max-time 60 -o "$TMP/launcher.zip" "$BASE/taskveda-launcher.zip"
   for dest in "$HOME/bin" "$HOME/.local/bin"; do
     [ -d "$dest" ] || continue
     [ -f "$TMP/l/launcher/taskveda" ] && cp -f "$TMP/l/launcher/taskveda" "$dest/taskveda" 2>/dev/null || true
-    [ -f "$TMP/l/launcher/auto-update.sh" ] && cp -f "$TMP/l/launcher/auto-update.sh" "$dest/auto-update.sh" 2>/dev/null || true
+    # Atomic rename: cp -f on the currently running auto-update.sh truncates its
+    # own inode mid-execution, cutting off the version-file write below.
+    if [ -f "$TMP/l/launcher/auto-update.sh" ]; then
+      cp -f "$TMP/l/launcher/auto-update.sh" "$dest/.auto-update.sh.new" 2>/dev/null || true
+      mv -f "$dest/.auto-update.sh.new" "$dest/auto-update.sh" 2>/dev/null || true
+    fi
     chmod +x "$dest/taskveda" "$dest/auto-update.sh" 2>/dev/null || true
   done
   mkdir -p "$HOME_BASE" 2>/dev/null || true
