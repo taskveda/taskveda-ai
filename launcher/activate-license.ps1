@@ -49,8 +49,8 @@ if (-not $force -and (Test-Path $metaFile)) {
         Remove-Item $licenseFile -Force -ErrorAction SilentlyContinue
         if ($expiredRole -eq 'trial') {
           Write-Host ''
-          Write-Host 'Your free TaskVeda AI trial has ended.'
-          Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+          Write-Host 'Your free TaskVeda AI limit is completed.'
+          Write-Host 'Upgrade your batch/access to continue, or contact TaskVeda.'
           Write-Host $Support
           Write-Host ''
           Write-Host 'Already have a new license key? Run: taskveda license'
@@ -72,8 +72,8 @@ if (-not $force -and (Test-Path $metaFile)) {
               Remove-Item $metaFile -Force -ErrorAction SilentlyContinue
               Remove-Item $licenseFile -Force -ErrorAction SilentlyContinue
               Write-Host ''
-              Write-Host 'Your free TaskVeda AI trial has ended.'
-              Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+              Write-Host 'Your free TaskVeda AI limit is completed.'
+              Write-Host 'Upgrade your batch/access to continue, or contact TaskVeda.'
               Write-Host $Support
               Write-Host ''
               Write-Host 'Already have a new license key? Run: taskveda license'
@@ -145,8 +145,8 @@ if (-not $r.ok) {
   $err = [string]$r.error
   if ($err -eq 'expired' -or $err -eq 'trial_expired') {
     Write-Host ''
-    Write-Host 'Your free TaskVeda AI trial has ended.'
-    Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+    Write-Host 'Your free TaskVeda AI limit is completed.'
+    Write-Host 'Upgrade your batch/access to continue, or contact TaskVeda.'
     Write-Host $Support
     exit 1
   }

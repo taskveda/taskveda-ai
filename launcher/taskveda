@@ -164,8 +164,8 @@ fi
 
 if [ "$TRIAL_EXPIRED" = "1" ]; then
   echo "" >&2
-  echo "Your free TaskVeda AI trial has ended." >&2
-  echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+  echo "Your free TaskVeda AI limit is completed." >&2
+  echo "Upgrade your batch/access to continue, or contact TaskVeda." >&2
   echo "$SUPPORT" >&2
   echo "" >&2
   echo "Already have a new license key? Run: taskveda license" >&2
@@ -212,8 +212,8 @@ except Exception:
         if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
           rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
           echo "" >&2
-          echo "Your free TaskVeda AI trial has ended." >&2
-          echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+          echo "Your free TaskVeda AI limit is completed." >&2
+          echo "Upgrade your batch/access to continue, or contact TaskVeda." >&2
           echo "$SUPPORT" >&2
           echo "" >&2
           echo "Already have a new license key? Run: taskveda license" >&2
@@ -335,8 +335,8 @@ except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
     if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
       echo "" >&2
-      echo "Your free TaskVeda AI trial has ended." >&2
-      echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+      echo "Your free TaskVeda AI limit is completed." >&2
+      echo "Upgrade your batch/access to continue, or contact TaskVeda." >&2
       echo "$SUPPORT" >&2
       exit 1
     fi
@@ -451,8 +451,8 @@ except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
     if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
       echo "" >&2
-      echo "Your free TaskVeda AI trial has ended." >&2
-      echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+      echo "Your free TaskVeda AI limit is completed." >&2
+      echo "Upgrade your batch/access to continue, or contact TaskVeda." >&2
       echo "$SUPPORT" >&2
       exit 1
     fi
