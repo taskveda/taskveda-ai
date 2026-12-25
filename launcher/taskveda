@@ -103,32 +103,58 @@ ACTIVATED=0
 KEY_HASH=""
 ROLE=""
 EXPIRES=""
+TRIAL_EXPIRED=0
 if [ -f "$META_FILE" ]; then
   META=$(META_FILE="$META_FILE" python3 -c "
 import json,os,sys,datetime
 try:
  d=json.load(open(os.environ['META_FILE']))
- did=d.get('device_id',''); exp=d.get('expires_at','')
+ did=d.get('device_id',''); exp=d.get('expires_at',''); role=d.get('role','')
  ok = did and d.get('status')=='active'
+ expired = False
  if ok and exp:
   try:
    import datetime as _dt
    e = _dt.datetime.fromisoformat(exp.replace('Z','+00:00'))
    if e.tzinfo is None: e = e.replace(tzinfo=_dt.timezone.utc)
-   if _dt.datetime.now(_dt.timezone.utc) >= e: ok=False
+   if _dt.datetime.now(_dt.timezone.utc) >= e:
+    expired = True
+    ok = False
   except Exception: pass
  if ok:
-  print(d.get('key_hash','')+'\t'+d.get('role','')+'\t'+exp)
+  print('OK\t'+d.get('key_hash','')+'\t'+role+'\t'+exp)
+ elif expired:
+  print('EXPIRED\t'+d.get('key_hash','')+'\t'+role+'\t'+exp)
 except Exception: pass
 " 2>/dev/null || true)
-  if [ -n "$META" ]; then
-    KEY_HASH=$(printf '%s' "$META" | cut -f1)
-    ROLE=$(printf '%s' "$META" | cut -f2)
-    EXPIRES=$(printf '%s' "$META" | cut -f3)
-    ACTIVATED=1
-  else
-    rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
-  fi
+  case "$META" in
+    OK$'\t'*)
+      KEY_HASH=$(printf '%s' "$META" | cut -f2)
+      ROLE=$(printf '%s' "$META" | cut -f3)
+      EXPIRES=$(printf '%s' "$META" | cut -f4)
+      ACTIVATED=1
+      ;;
+    EXPIRED$'\t'*)
+      ROLE=$(printf '%s' "$META" | cut -f3)
+      if [ "$ROLE" = "trial" ]; then
+        TRIAL_EXPIRED=1
+      fi
+      rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
+      ;;
+    *)
+      rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
+      ;;
+  esac
+fi
+
+if [ "$TRIAL_EXPIRED" = "1" ]; then
+  echo "" >&2
+  echo "Your free TaskVeda AI trial has ended." >&2
+  echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+  echo "$SUPPORT" >&2
+  echo "" >&2
+  echo "Already have a new license key? Run: taskveda license" >&2
+  exit 1
 fi
 
 # Re-check with the server at most once per 24h. Fast timeout so low-end/slow networks don't hang.
@@ -168,6 +194,16 @@ try:
  d=json.load(sys.stdin); print(d.get('error','blocked'))
 except Exception:
  print('blocked')" 2>/dev/null || echo blocked)
+        if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
+          rm -f "$META_FILE" "$LICENSE_FILE" 2>/dev/null || true
+          echo "" >&2
+          echo "Your free TaskVeda AI trial has ended." >&2
+          echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+          echo "$SUPPORT" >&2
+          echo "" >&2
+          echo "Already have a new license key? Run: taskveda license" >&2
+          exit 1
+        fi
         echo "TaskVeda AI access blocked: $ERR" >&2
         echo "$SUPPORT" >&2
         exit 1
@@ -201,7 +237,9 @@ if [ "$ACTIVATED" != "1" ]; then
   TRIAL_USED="$TASKVEDA_HOME/trial.used"
   KH=$(printf '%s' "$LICENSE_KEY" | python3 -c "import sys,hashlib;print(hashlib.sha256(sys.stdin.read().strip().encode()).hexdigest())" 2>/dev/null || true)
   if [ -n "$KH" ] && [ -f "$TRIAL_USED" ] && grep -qx "$KH" "$TRIAL_USED" 2>/dev/null; then
-    echo "This TaskVeda AI trial access has already been used on this laptop." >&2
+    echo "" >&2
+    echo "Your free TaskVeda AI trial has already been used on this laptop." >&2
+    echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
     echo "$SUPPORT" >&2
     exit 1
   fi
@@ -287,8 +325,15 @@ try:
  d=json.load(sys.stdin); print(d.get('error','activation_failed'))
 except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
+    if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
+      echo "" >&2
+      echo "Your free TaskVeda AI trial has ended." >&2
+      echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+      echo "$SUPPORT" >&2
+      exit 1
+    fi
     echo "Activation failed: $ERR" >&2
-    echo "This key may be invalid, revoked, or already used on another device." >&2
+    echo "This key may be invalid, revoked, expired, or already used on another device." >&2
     echo "$SUPPORT" >&2
     exit 1
   fi
@@ -396,8 +441,15 @@ try:
  d=json.load(sys.stdin); print(d.get('error','activation_failed'))
 except Exception:
  print('activation_failed')" 2>/dev/null || echo activation_failed)
+    if [ "$ERR" = "expired" ] || [ "$ERR" = "trial_expired" ]; then
+      echo "" >&2
+      echo "Your free TaskVeda AI trial has ended." >&2
+      echo "To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda." >&2
+      echo "$SUPPORT" >&2
+      exit 1
+    fi
     echo "Activation failed: $ERR" >&2
-    echo "This key may be invalid, revoked, or already used on another device." >&2
+    echo "This key may be invalid, revoked, expired, or already used on another device." >&2
     echo "$SUPPORT" >&2
     exit 1
   fi

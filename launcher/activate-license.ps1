@@ -43,7 +43,22 @@ if (-not $force -and (Test-Path $metaFile)) {
     $meta = Get-Content $metaFile -Raw | ConvertFrom-Json
     if ($meta.status -eq 'active' -and $meta.device_id -eq $deviceId) {
       $exp = [string]$meta.expires_at
-      if ($exp -and ([datetime]::Parse($exp) -lt [datetime]::UtcNow)) { throw 'expired' }
+      if ($exp -and ([datetime]::Parse($exp) -lt [datetime]::UtcNow)) {
+        $expiredRole = [string]$meta.role
+        Remove-Item $metaFile -Force -ErrorAction SilentlyContinue
+        Remove-Item $licenseFile -Force -ErrorAction SilentlyContinue
+        if ($expiredRole -eq 'trial') {
+          Write-Host ''
+          Write-Host 'Your free TaskVeda AI trial has ended.'
+          Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+          Write-Host $Support
+          Write-Host ''
+          Write-Host 'Already have a new license key? Run: taskveda license'
+          exit 1
+        }
+        # Non-trial expired: fall through to re-activation prompt below.
+        throw 'expired'
+      }
       $last = 0
       try { $last = [int64]$meta.last_check } catch { $last = 0 }
       $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
@@ -52,7 +67,19 @@ if (-not $force -and (Test-Path $metaFile)) {
           $payload = '{"action":"check","key_hash":"' + $meta.key_hash + '","device_id":"' + $deviceId + '"}'
           $r = Post-Json $payload
           if (-not $r.ok) {
-            Write-Host "TaskVeda AI access blocked: $($r.error)"
+            $err = [string]$r.error
+            if ($err -eq 'expired' -or $err -eq 'trial_expired') {
+              Remove-Item $metaFile -Force -ErrorAction SilentlyContinue
+              Remove-Item $licenseFile -Force -ErrorAction SilentlyContinue
+              Write-Host ''
+              Write-Host 'Your free TaskVeda AI trial has ended.'
+              Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+              Write-Host $Support
+              Write-Host ''
+              Write-Host 'Already have a new license key? Run: taskveda license'
+              exit 1
+            }
+            Write-Host "TaskVeda AI access blocked: $err"
             Write-Host $Support
             exit 1
           }
@@ -85,7 +112,9 @@ $keyHashCheck = [BitConverter]::ToString($hashBytesCheck).Replace('-', '').ToLow
 $trialUsed = Join-Path $homeDir 'trial.used'
 if (Test-Path $trialUsed) {
   if ((Get-Content $trialUsed) -contains $keyHashCheck) {
-    Write-Host 'This TaskVeda AI trial access has already been used on this laptop.'
+    Write-Host ''
+    Write-Host 'Your free TaskVeda AI trial has already been used on this laptop.'
+    Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
     Write-Host $Support
     exit 1
   }
@@ -122,8 +151,16 @@ if ($r.error -eq 'needs_name') {
   try { $r = Send-Activate $name } catch { Write-Host 'Cannot reach the license server.'; exit 1 }
 }
 if (-not $r.ok) {
-  Write-Host "Activation failed: $($r.error)"
-  Write-Host 'This key may be invalid, revoked, or already used on another device.'
+  $err = [string]$r.error
+  if ($err -eq 'expired' -or $err -eq 'trial_expired') {
+    Write-Host ''
+    Write-Host 'Your free TaskVeda AI trial has ended.'
+    Write-Host 'To continue using TaskVeda AI, upgrade your batch/access or contact TaskVeda.'
+    Write-Host $Support
+    exit 1
+  }
+  Write-Host "Activation failed: $err"
+  Write-Host 'This key may be invalid, revoked, expired, or already used on another device.'
   Write-Host $Support
   exit 1
 }
