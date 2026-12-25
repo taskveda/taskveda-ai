@@ -156,7 +156,7 @@ if (Test-Path $updaterSrc) {
     Copy-Item $updaterSrc (Join-Path $TaskVedaHome "auto-update.ps1") -Force
 }
 $versionFile = Join-Path $TaskVedaHome "engine.version"
-if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.13" -NoNewline }
+if (-not (Test-Path $versionFile)) { Set-Content -Path $versionFile -Value "v0.2.14" -NoNewline }
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $TaskVedaHome "activate-license.ps1") -Force
 Copy-Item (Join-Path $ScriptDir "launcher\activate-license.ps1") (Join-Path $BinDir "activate-license.ps1") -Force
 
@@ -183,18 +183,38 @@ try {
 
 # 6) Mandatory license activation (required for everyone — no bypass)
 Write-Host ""
-Write-Host "TaskVeda AI license activation is required."
-Write-Host "Enter your license key to finish setup (this is required for every user)."
-Write-Host ""
+Write-Host "TaskVeda AI license activation is required (for everyone)."
 $act = Join-Path $TaskVedaHome "activate-license.ps1"
 if (-not (Test-Path $act)) { $act = Join-Path $BinDir "activate-license.ps1" }
-& powershell -NoProfile -ExecutionPolicy Bypass -File $act
-if ($LASTEXITCODE -ne 0) {
+$canPrompt = $false
+try { $canPrompt = [Environment]::UserInteractive -and (-not $env:CI) -and (-not $env:GITHUB_ACTIONS) } catch { $canPrompt = $false }
+if ($env:TASKVEDA_LICENSE_KEY) {
+    Write-Host "Activating with the provided license key..."
     Write-Host ""
-    Write-Host "License activation did not complete. TaskVeda AI is not activated." -ForegroundColor Red
-    Write-Host "Re-run: .\install.ps1   (or run: taskveda license after fixing the issue)"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $act
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ""
+        Write-Host "License activation failed. TaskVeda AI is not activated." -ForegroundColor Red
+        Write-Host "Mail support@taskveda.in or text +91 99663 67583"
+        exit 1
+    }
+} elseif ($canPrompt) {
+    Write-Host "Enter your license key now to finish setup."
+    Write-Host ""
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $act
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ""
+        Write-Host "License activation did not complete. TaskVeda AI is not activated." -ForegroundColor Red
+        Write-Host "Re-run: .\install.ps1   (or run: taskveda license after fixing the issue)"
+        Write-Host "Mail support@taskveda.in or text +91 99663 67583"
+        exit 1
+    }
+} else {
+    Write-Host ""
+    Write-Host "No interactive terminal detected. Activation could not be completed now."
+    Write-Host "TaskVeda AI WILL NOT work until you activate."
+    Write-Host "Next step (required): run  taskveda   and enter your license key."
     Write-Host "Mail support@taskveda.in or text +91 99663 67583"
-    exit 1
 }
 
 Write-Host ""

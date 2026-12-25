@@ -12,6 +12,7 @@ BIN_DIR="$HOME/bin"
 LOCAL_BIN="$HOME/.local/bin"
 TASKVEDA_BIN="$BIN_DIR/taskveda-ai"
 TASKVEDA_RELEASE_URL="https://github.com/taskveda/taskveda-ai/releases/latest/download/taskveda-ai"
+SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 
 echo "🚀 Installing TaskVeda AI..."
 
@@ -126,7 +127,7 @@ if [ -f "$SCRIPT_DIR/launcher/auto-update.sh" ]; then
 fi
 # Record which release the installed engine came from (auto-updater compares this)
 if [ ! -f "$TASKVEDA_HOME/engine.version" ]; then
-  printf 'v0.2.13' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
+  printf 'v0.2.14' > "$TASKVEDA_HOME/engine.version" 2>/dev/null || true
 fi
 chmod +x "$BIN_DIR/taskveda" "$LOCAL_BIN/taskveda"
 
@@ -153,17 +154,42 @@ fi
 
 # 6) Mandatory license activation (required for everyone — no bypass)
 echo ""
-echo "🔐 TaskVeda AI license activation is required."
-echo "   Enter your license key to finish setup (this is required for every user)."
-echo ""
-# Run the installed launcher activation gate. It prompts for the key and verifies
-# with the TaskVeda license server. Install fails if activation fails.
-if ! TASKVEDA_AI_HOME="$TASKVEDA_HOME" "$BIN_DIR/taskveda" __activate__; then
-  echo "" >&2
-  echo "❌ License activation did not complete. TaskVeda AI is not activated." >&2
-  echo "   Re-run: ./install.sh   (or run: taskveda license after fixing the issue)" >&2
-  echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
-  exit 1
+echo "🔐 TaskVeda AI license activation is required (for everyone)."
+if [ -n "${TASKVEDA_LICENSE_KEY:-}" ]; then
+  echo "   Activating with the provided license key..."
+  echo ""
+  if ! TASKVEDA_AI_HOME="$TASKVEDA_HOME" "$BIN_DIR/taskveda" __activate__; then
+    echo "" >&2
+    echo "❌ License activation failed. TaskVeda AI is not activated." >&2
+    echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
+    exit 1
+  fi
+elif [ -t 0 ] || [ -t 1 ]; then
+  echo "   Enter your license key now to finish setup."
+  echo ""
+  if ! TASKVEDA_AI_HOME="$TASKVEDA_HOME" "$BIN_DIR/taskveda" __activate__; then
+    echo "" >&2
+    echo "❌ License activation did not complete. TaskVeda AI is not activated." >&2
+    echo "   Re-run: ./install.sh   (or run: taskveda license after fixing the issue)" >&2
+    echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
+    exit 1
+  fi
+elif ( : </dev/tty ) 2>/dev/null; then
+  echo "   Enter your license key now to finish setup."
+  echo ""
+  if ! TASKVEDA_AI_HOME="$TASKVEDA_HOME" "$BIN_DIR/taskveda" __activate__ </dev/tty; then
+    echo "" >&2
+    echo "❌ License activation did not complete. TaskVeda AI is not activated." >&2
+    echo "   Re-run: ./install.sh   (or run: taskveda license after fixing the issue)" >&2
+    echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
+    exit 1
+  fi
+else
+  echo ""
+  echo "⚠️  No interactive terminal detected. Activation could not be completed now."
+  echo "   TaskVeda AI WILL NOT work until you activate."
+  echo "   Next step (required): run  taskveda   and enter your license key."
+  echo "   Mail support@taskveda.in or text +91 99663 67583"
 fi
 
 echo ""

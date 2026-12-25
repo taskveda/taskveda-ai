@@ -51,10 +51,12 @@ chmod +x install.sh launcher/taskveda
 ./install.sh
 ```
 
+During install you’ll be asked for your **TaskVeda AI license key** (required for everyone). Activation must complete before setup finishes.
+
 Then **open a NEW terminal window** (so your PATH updates) and run:
 
 ```bash
-taskveda                                      # start TaskVeda AI (it will ask for your license key)
+taskveda                                      # start TaskVeda AI (already activated during install)
 taskveda run "Build me a study notes app"     # build something in one line
 ```
 
@@ -78,10 +80,12 @@ If you are in Command Prompt (CMD), run this instead:
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://www.taskveda.in/downloads/taskveda-ai.zip -OutFile $env:TEMP\taskveda-ai.zip; Expand-Archive $env:TEMP\taskveda-ai.zip -DestinationPath $env:TEMP\taskveda-ai -Force; & $env:TEMP\taskveda-ai\install.ps1"
 ```
 
+During install you’ll be asked for your **TaskVeda AI license key** (required for everyone). Activation must complete before setup finishes.
+
 Then **open a NEW PowerShell window** and run:
 
 ```powershell
-taskveda                                      # start TaskVeda AI (it will ask for your license key)
+taskveda                                      # start TaskVeda AI (already activated during install)
 taskveda run "Build me a study notes app"     # build something in one line
 ```
 
@@ -89,7 +93,7 @@ No `git`? Download **TaskVeda AI** (ZIP: `taskveda-ai-v0.1.0.zip`) from [Release
 
 ## First run
 
-- **Activate:** run `taskveda` and enter your TaskVeda AI license key when asked (mentor/paid keys will also ask for your name).
+- **Activate:** the installer asks for your TaskVeda AI license key and activates your device (required for everyone). If you ever need to re-activate or change keys, run `taskveda` and enter your key when asked (mentor/paid keys will also ask for your name).
 - **Default model:** `openrouter/deepseek-v4.1-flash-free` (switch anytime with `/models`).
 - **Switch models:** type `/models` inside TaskVeda AI to pick from other free models.
 - **Use your own key:** type `/connect` inside TaskVeda AI to add a provider key (your key = your own limit).
