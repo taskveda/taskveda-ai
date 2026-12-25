@@ -294,6 +294,12 @@ except Exception:
   fi
 fi
 
+# Internal: installer uses this to force activation then exit cleanly.
+if [ "${1:-}" = "__activate__" ]; then
+  echo "✅ TaskVeda AI license is active on this device."
+  exit 0
+fi
+
 # License management: taskveda license / taskveda activate
 if [ "${1:-}" = "license" ] || [ "${1:-}" = "activate" ]; then
   shift

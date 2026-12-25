@@ -181,6 +181,22 @@ try {
     Write-Warning "Installed, but the version check failed. Open a NEW PowerShell window and try: taskveda --version"
 }
 
+# 6) Mandatory license activation (required for everyone — no bypass)
+Write-Host ""
+Write-Host "TaskVeda AI license activation is required."
+Write-Host "Enter your license key to finish setup (this is required for every user)."
+Write-Host ""
+$act = Join-Path $TaskVedaHome "activate-license.ps1"
+if (-not (Test-Path $act)) { $act = Join-Path $BinDir "activate-license.ps1" }
+& powershell -NoProfile -ExecutionPolicy Bypass -File $act
+if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
+    Write-Host "License activation did not complete. TaskVeda AI is not activated." -ForegroundColor Red
+    Write-Host "Re-run: .\install.ps1   (or run: taskveda license after fixing the issue)"
+    Write-Host "Mail support@taskveda.in or text +91 99663 67583"
+    exit 1
+}
+
 Write-Host ""
 Write-Host " Done. Open a NEW PowerShell window, then run:"
 Write-Host "  taskveda                                        # interactive coding agent"

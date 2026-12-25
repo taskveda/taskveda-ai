@@ -51,6 +51,10 @@ if not defined TV_ACT (
 powershell -NoProfile -ExecutionPolicy Bypass -File "%TV_ACT%"
 if errorlevel 1 exit /b 1
 
+if "%~1"=="__activate__" (
+  echo TaskVeda AI license is active on this device.
+  exit /b 0
+)
 if "%~1"=="mcp" goto :mcp
 if defined TV_BINARY goto :run_branded
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2

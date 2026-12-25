@@ -151,6 +151,21 @@ else
   echo "Installed, but the version check failed. Open a NEW terminal and try: taskveda --version"
 fi
 
+# 6) Mandatory license activation (required for everyone — no bypass)
+echo ""
+echo "🔐 TaskVeda AI license activation is required."
+echo "   Enter your license key to finish setup (this is required for every user)."
+echo ""
+# Run the installed launcher activation gate. It prompts for the key and verifies
+# with the TaskVeda license server. Install fails if activation fails.
+if ! TASKVEDA_AI_HOME="$TASKVEDA_HOME" "$BIN_DIR/taskveda" __activate__; then
+  echo "" >&2
+  echo "❌ License activation did not complete. TaskVeda AI is not activated." >&2
+  echo "   Re-run: ./install.sh   (or run: taskveda license after fixing the issue)" >&2
+  echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
+  exit 1
+fi
+
 echo ""
 echo "🎉 Done. Open a NEW terminal window, then run:"
 echo "  taskveda                                        # interactive coding agent"
