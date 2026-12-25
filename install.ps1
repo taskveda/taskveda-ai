@@ -211,10 +211,12 @@ if ($env:TASKVEDA_LICENSE_KEY) {
     }
 } else {
     Write-Host ""
-    Write-Host "No interactive terminal detected. Activation could not be completed now."
-    Write-Host "TaskVeda AI WILL NOT work until you activate."
-    Write-Host "Next step (required): run  taskveda   and enter your license key."
+    Write-Host "License activation is required, but no interactive terminal was detected." -ForegroundColor Red
+    Write-Host "TaskVeda AI cannot be installed without activation." -ForegroundColor Red
+    Write-Host "Re-run interactively:  .\install.ps1"
+    Write-Host "Or provide a key:      `$env:TASKVEDA_LICENSE_KEY='YOUR_KEY'; .\install.ps1"
     Write-Host "Mail support@taskveda.in or text +91 99663 67583"
+    exit 1
 }
 
 Write-Host ""

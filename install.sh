@@ -181,15 +181,17 @@ elif ( : </dev/tty ) 2>/dev/null; then
     echo "" >&2
     echo "❌ License activation did not complete. TaskVeda AI is not activated." >&2
     echo "   Re-run: ./install.sh   (or run: taskveda license after fixing the issue)" >&2
-    echo "   Mail support@taskveda.in or text +91 99663 67583" >&2
+    echo "   $SUPPORT" >&2
     exit 1
   fi
 else
-  echo ""
-  echo "⚠️  No interactive terminal detected. Activation could not be completed now."
-  echo "   TaskVeda AI WILL NOT work until you activate."
-  echo "   Next step (required): run  taskveda   and enter your license key."
-  echo "   Mail support@taskveda.in or text +91 99663 67583"
+  echo "" >&2
+  echo "❌ License activation is required, but no interactive terminal was detected." >&2
+  echo "   TaskVeda AI cannot be installed without activation." >&2
+  echo "   Re-run interactively:  ./install.sh" >&2
+  echo "   Or provide a key:      TASKVEDA_LICENSE_KEY=YOUR_KEY ./install.sh" >&2
+  echo "   $SUPPORT" >&2
+  exit 1
 fi
 
 echo ""
