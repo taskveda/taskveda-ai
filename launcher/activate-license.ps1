@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 $Support = 'Mail support@taskveda.in or text +91 99663 67583'
-$Endpoint = 'https://script.google.com/macros/s/AKfycbzPRkVv1zJ3x2iUfxojNP_wRNhjbtq6w1XzjrQuDesDdZBZXk7OjEcRV5-kqZboApo57g/exec'
+$Endpoint = 'https://script.google.com/macros/s/AKfycbwKkdFN1J_zCy9OkoCPXU56ZZpUE5G1L2kb42rAS0YsYl5a9-NmZZItulvyGnlJnWMujQ/exec'
 $homeDir = $env:TASKVEDA_AI_HOME
 if (-not $homeDir) { $homeDir = Join-Path $env:USERPROFILE 'taskveda-ai' }
 $deviceFile = Join-Path $homeDir 'device.id'
