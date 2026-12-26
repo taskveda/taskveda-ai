@@ -62,7 +62,9 @@ if (-not $force -and (Test-Path $metaFile)) {
       $last = 0
       try { $last = [int64]$meta.last_check } catch { $last = 0 }
       $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-      if (($now - $last) -gt 86400) {
+      # Re-check on every launch (fast timeout) so revocation/expiry takes effect immediately.
+      # If offline/slow, local record still applies.
+      if (($now - $last) -gt 0) {
         try {
           $payload = '{"action":"check","key_hash":"' + $meta.key_hash + '","device_id":"' + $deviceId + '"}'
           $r = Post-Json $payload

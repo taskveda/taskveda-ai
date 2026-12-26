@@ -3,7 +3,7 @@
 # Uses its own config/data/cache folders so the existing engine setup is untouched.
 # Override the home base with TASKVEDA_AI_HOME if you installed TaskVeda AI somewhere else.
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd 2>/dev/null)
-TASKVEDA_AI_VERSION="0.2.14"
+TASKVEDA_AI_VERSION="0.2.15"
 SUPPORT="Mail support@taskveda.in or text +91 99663 67583"
 TASKVEDA_HOME="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 export TASKVEDA_AI_HOME="$TASKVEDA_HOME"
@@ -172,18 +172,18 @@ if [ "$TRIAL_EXPIRED" = "1" ]; then
   exit 1
 fi
 
-# Re-check with the server at most once per 24h. Fast timeout so low-end/slow networks don't hang.
-# If offline or slow, the local record still applies. Revocation takes effect on next successful check.
+# Re-check with the server on every launch (fast 4s timeout) so revocation/expiry takes
+# effect immediately. If offline or slow, the local record still applies.
 if [ "$ACTIVATED" = "1" ] && [ -n "$LICENSE_ENDPOINT" ] && [ -n "$KEY_HASH" ]; then
   SHOULD_CHECK=$(META_FILE="$META_FILE" python3 -c "
 import os, json, time
 try:
  d=json.load(open(os.environ['META_FILE']))
  ts=int(d.get('last_check',0) or 0)
- print('1' if (time.time()-ts) > 86400 else '0')
+ print('1' if (time.time()-ts) > 0 else '0')
 except Exception:
  print('1')
-" 2>/dev/null || echo 0)
+" 2>/dev/null || echo 1)
   if [ "$SHOULD_CHECK" = "1" ]; then
     CHECK_PAYLOAD=$(KEY_HASH="$KEY_HASH" DEVICE_ID="$DEVICE_ID" python3 -c "
 import json,os
