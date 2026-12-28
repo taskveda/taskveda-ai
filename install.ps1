@@ -8,7 +8,7 @@ $BinDir = Join-Path $env:USERPROFILE ".local\bin"
 
 Write-Host " Installing TaskVeda AI..."
 
-# 1) Remove old TaskVeda/Bun engines that could crash (do NOT delete user's opencode)
+# 1) Remove old TaskVeda/Bun engines that could crash
 foreach ($p in @(
   (Join-Path $env:USERPROFILE ".opencode\bin\taskveda-ai.exe"),
   (Join-Path $TaskVedaHome "bin\taskveda-ai.exe")
@@ -17,9 +17,10 @@ $oldMarker = Join-Path $env:USERPROFILE ".opencode\bin\.taskveda-runtime"
 if (Test-Path $oldMarker) { Remove-Item $oldMarker -Force -ErrorAction SilentlyContinue }
 
 # 2) Install TaskVeda AI engine (Node single-executable: no Bun, no Bun crash)
-$runtimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
+$runtimeDir = Join-Path $TaskVedaHome "bin"
+$legacyRuntimeDir = Join-Path $env:USERPROFILE ".opencode\bin"
 New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $TaskVedaHome "bin") | Out-Null
+New-Item -ItemType Directory -Force -Path $legacyRuntimeDir | Out-Null
 $taskvedaExe = Join-Path $runtimeDir "taskveda-ai.exe"
 Write-Host "  Downloading TaskVeda AI (this may take a minute)..."
 try {

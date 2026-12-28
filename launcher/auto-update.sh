@@ -1,7 +1,7 @@
 #!/bin/sh
 # TaskVeda AI silent auto-update (macOS / Linux).
 # Checks the latest GitHub release and replaces the engine in the background.
-# No prompts, no permission asked. Fails silently if offline. Never touches OpenCode.
+# No prompts, no permission asked. Fails silently if offline.
 set -u
 HOME_BASE="${TASKVEDA_AI_HOME:-$HOME/taskveda-ai}"
 ENGINE="$HOME/bin/taskveda-ai"

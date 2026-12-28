@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-TaskVeda AI is TaskVeda’s own student-ready coding agent for building real projects with AI.<br/>
+TaskVeda AI is TaskVeda’s student-ready coding agent for building real projects with AI.<br/>
 Pre-configured for learning, free models, one-command setup, and a clean isolated setup that works on your laptop.
 </p>
 
@@ -279,12 +279,13 @@ If TaskVeda AI helped you build, a ⭐ helps more students find it.
 
 ## License
 
-- [LICENSE](LICENSE) — third-party license notices
-- [LICENSE-TASKVEDA.md](LICENSE-TASKVEDA.md) — TaskVeda license
+- [LICENSE](LICENSE) — third-party/open-source license notices
+- [LICENSE-TASKVEDA.md](LICENSE-TASKVEDA.md) — TaskVeda license for launcher/config/docs
+- [NOTICE.md](NOTICE.md) — attribution and component notice
 
 ## Built by TaskVeda
 
-TaskVeda AI launcher, configuration, installers, docs, and sample integration by [TaskVeda](https://www.taskveda.in).
+TaskVeda AI is customized by [TaskVeda](https://www.taskveda.in) for students, with TaskVeda setup, defaults, licensing, and support. It runs on an open-source coding engine (see [NOTICE.md](NOTICE.md) for attribution).
 
 ---
 Built by [TaskVeda](https://www.taskveda.in) · *Your Career. Our Mission.*

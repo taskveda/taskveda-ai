@@ -12,8 +12,9 @@ set ANTHROPIC_API_KEY=
 
 set "TV_BINARY="
 if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.new.exe" set "TV_BINARY=%TASKVEDA_AI_HOME%\bin\taskveda-ai.new.exe"
-if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe"
 if exist "%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe" set "TV_BINARY=%TASKVEDA_AI_HOME%\bin\taskveda-ai.exe"
+if exist "%USERPROFILE%\.local\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFILE%\.local\bin\taskveda-ai.exe"
+if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.new.exe"
 if exist "%USERPROFILE%\.opencode\bin\taskveda-ai.exe" set "TV_BINARY=%USERPROFILE%\.opencode\bin\taskveda-ai.exe"
 set "BRANDED=0"
 if defined TV_BINARY set "BRANDED=1"
@@ -62,14 +63,6 @@ exit /b 1
 "%TV_BINARY%" --standalone %*
 exit /b %ERRORLEVEL%
 
-:run_exe
-"%USERPROFILE%\.opencode\bin\opencode.exe" --standalone %*
-exit /b %ERRORLEVEL%
-
-:run_path
-opencode --standalone %*
-exit /b %ERRORLEVEL%
-
 :mcp
 if defined TV_BINARY goto :mcp_branded
 echo TaskVeda AI engine not found. Fix: re-run the TaskVeda AI installer (install.ps1) 1>&2
@@ -77,14 +70,6 @@ exit /b 1
 
 :mcp_branded
 "%TV_BINARY%" %*
-exit /b %ERRORLEVEL%
-
-:mcp_exe
-"%USERPROFILE%\.opencode\bin\opencode.exe" %*
-exit /b %ERRORLEVEL%
-
-:mcp_path
-opencode %*
 exit /b %ERRORLEVEL%
 
 :license
@@ -105,17 +90,10 @@ exit /b 1
 
 :update
 shift
-echo TaskVeda AI is pinned to your TaskVeda-branded build.
+echo TaskVeda AI updates automatically in the background.
+echo To force a fresh install, re-run the installer from https://github.com/taskveda/taskveda-ai/releases/latest
 echo Free models refresh automatically - reopen TaskVeda AI and check /models.
 exit /b 0
-
-:update_exe
-"%USERPROFILE%\.opencode\bin\opencode.exe" upgrade %*
-exit /b %ERRORLEVEL%
-
-:update_path
-opencode upgrade %*
-exit /b %ERRORLEVEL%
 
 :version
 echo TaskVeda AI v%TASKVEDA_AI_VERSION%

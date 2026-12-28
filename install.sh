@@ -23,11 +23,11 @@ OS="$(uname -s 2>/dev/null || echo unknown)"
 ARCH="$(uname -m 2>/dev/null || echo unknown)"
 BASE="https://github.com/taskveda/taskveda-ai/releases/latest/download"
 
-# Remove old Bun-based TaskVeda engines that could crash (do NOT delete user's opencode)
-rm -f "$HOME/bin/taskveda-ai" "$HOME/.opencode/bin/taskveda-ai" 2>/dev/null || true
+# Remove old Bun-based TaskVeda engines that could crash
+rm -f "$HOME/bin/taskveda-ai" 2>/dev/null || true
 
 echo "⬇️  Downloading TaskVeda AI for $OS/$ARCH (this may take a minute)..."
-mkdir -p "$BIN_DIR" "$HOME/.opencode/bin"
+mkdir -p "$BIN_DIR"
 TMPD=$(mktemp -d)
 
 # 4-way parallel download with live spinner + MB/percentage, safe fallback to one stream.
@@ -91,15 +91,19 @@ case "$OS-$ARCH" in
   Linux-aarch64|Linux-arm64)
     fast_dl "$BASE/taskveda-ai-linux-arm64.zip" "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$TMPD" ;;
   *)
-    fast_dl "https://github.com/anomalyco/opencode/releases/latest/download/opencode-darwin-x64.zip" "$TMPD/p.zip" && unzip -oq "$TMPD/p.zip" -d "$HOME/.opencode/bin" ;;
+    echo "❌ Automatic install is not available for $OS/$ARCH." >&2
+    echo "   Download the TaskVeda AI binary for your platform from:" >&2
+    echo "   https://github.com/taskveda/taskveda-ai/releases/latest" >&2
+    echo "   Place it at $TASKVEDA_BIN and run: chmod +x $TASKVEDA_BIN" >&2
+    rm -rf "$TMPD"
+    exit 1
+    ;;
 esac
 if [ -f "$TMPD/taskveda-ai" ]; then
   chmod +x "$TMPD/taskveda-ai"
   mv "$TMPD/taskveda-ai" "$TASKVEDA_BIN"
   if [ "$OS" = "Darwin" ] && command -v xattr >/dev/null 2>&1; then xattr -d com.apple.quarantine "$TASKVEDA_BIN" >/dev/null 2>&1 || true; fi
   echo "✅ Installed TaskVeda AI to $TASKVEDA_BIN"
-elif [ -x "$HOME/.opencode/bin/opencode" ]; then
-  echo "✅ TaskVeda AI runtime ready."
 else
   echo "❌ Could not install TaskVeda AI for this platform." >&2
   rm -rf "$TMPD"

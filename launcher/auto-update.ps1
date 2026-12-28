@@ -1,12 +1,12 @@
 ﻿# TaskVeda AI silent auto-update (Windows).
 # Checks the latest GitHub release and replaces the engine in the background.
-# No prompts, no permission asked. Fails silently if offline. Never touches OpenCode.
+# No prompts, no permission asked. Fails silently if offline.
 $ErrorActionPreference = 'SilentlyContinue'
 $homeDir = $env:TASKVEDA_AI_HOME
 if (-not $homeDir) { $homeDir = Join-Path $env:USERPROFILE 'taskveda-ai' }
 $versionFile = Join-Path $homeDir 'engine.version'
-$engine = Join-Path $env:USERPROFILE '.opencode\bin\taskveda-ai.exe'
-$mirror = Join-Path $homeDir 'bin\taskveda-ai.exe'
+$engine = Join-Path $homeDir 'bin\taskveda-ai.exe'
+$mirror = Join-Path $env:USERPROFILE '.opencode\bin\taskveda-ai.exe'
 $latest = 'https://github.com/taskveda/taskveda-ai/releases/latest'
 $base = 'https://github.com/taskveda/taskveda-ai/releases/latest/download'
 New-Item -ItemType Directory -Force -Path $homeDir | Out-Null
